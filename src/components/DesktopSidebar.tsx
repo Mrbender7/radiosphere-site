@@ -107,7 +107,7 @@ export function DesktopSidebar({ activeTab, onTabChange }: DesktopSidebarProps) 
           />
           {!collapsed && (
             <h1 className="text-xl font-heading font-bold bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">
-              RadioSphere.be
+              Radio Sphere
             </h1>
           )}
         </button>

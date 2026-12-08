@@ -76,13 +76,16 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-    .hiro-frame video {
+    .hiro-sprite {
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
       border-radius: 18px;
-      background: #0a0a1a;
+      background-color: #0a0a1a;
+      background-image: url('player-animation/radio-listening-sprite.webp');
+      background-repeat: no-repeat;
+      background-size: 700% 600%;
+      background-position: 0% 0%;
     }
     .station-name {
       font-family: 'Poppins', sans-serif;
@@ -248,16 +251,7 @@
   <!-- Center -->
   <div class="center">
     <div class="hiro-frame">
-      <video
-        id="hiroVideo"
-        src="player-animation/radio-listening-loop.webm"
-        poster="player-animation/radio-listening-poster.webp"
-        muted
-        loop
-        playsinline
-        preload="auto"
-        aria-label="Hiro"
-      ></video>
+      <div class="hiro-sprite" id="hiroSprite" role="img" aria-label="Hiro"></div>
     </div>
     <div class="station-name" id="stationName">En attente…</div>
     <div class="station-tags" id="stationTags"></div>
@@ -338,26 +332,33 @@
     const context = cast.framework.CastReceiverContext.getInstance();
     const playerManager = context.getPlayerManager();
     const statusEl = document.getElementById('receiverStatus');
-    const hiroVideo = document.getElementById('hiroVideo');
+    // Hiro is an image sprite (7x6 frames), not a <video>: a Chromecast decodes
+    // only one media stream at a time, so a second video goes blank once audio starts.
+    const hiroSprite = document.getElementById('hiroSprite');
+    const HIRO_COLS = 7, HIRO_ROWS = 6, HIRO_FRAMES = 42;
+    const HIRO_FRAME_MS = 1000 / (12 * 1.5); // 12 fps source played at 1.5x
+    let hiroFrame = 0;
+    let hiroTimer = null;
 
-    hiroVideo.muted = true;
-    hiroVideo.defaultMuted = true;
-    hiroVideo.playbackRate = 1.5;
-    hiroVideo.addEventListener('loadedmetadata', () => { hiroVideo.playbackRate = 1.5; });
+    function drawHiro() {
+      const col = hiroFrame % HIRO_COLS;
+      const row = Math.floor(hiroFrame / HIRO_COLS);
+      hiroSprite.style.backgroundPosition =
+        (col * 100 / (HIRO_COLS - 1)) + '% ' + (row * 100 / (HIRO_ROWS - 1)) + '%';
+    }
 
     function playHiro() {
-      hiroVideo.playbackRate = 1.5;
-      const playPromise = hiroVideo.play();
-      if (playPromise) {
-        playPromise.catch(error => {
-          console.warn('[RS Receiver] Hiro animation could not play:', error);
-          tvLog('err', 'Hiro video play failed', String(error));
-        });
-      }
+      if (hiroTimer !== null) return;
+      hiroTimer = setInterval(() => {
+        hiroFrame = (hiroFrame + 1) % HIRO_FRAMES;
+        drawHiro();
+      }, HIRO_FRAME_MS);
     }
 
     function pauseHiro() {
-      hiroVideo.pause();
+      if (hiroTimer === null) return;
+      clearInterval(hiroTimer);
+      hiroTimer = null;
     }
 
     function setReceiverStatus(status) {

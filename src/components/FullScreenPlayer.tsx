@@ -11,7 +11,7 @@ import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { TimebackMachine } from "@/components/TimebackMachine";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
-import stationPlaceholder from "@/assets/station-placeholder.png";
+const stationPlaceholder = "/station-sphere.webp";
 import tbmLogo from "@/assets/tbm-logo.png";
 
 const MARQUEE_SPEED = 40;

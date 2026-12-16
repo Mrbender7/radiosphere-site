@@ -4,7 +4,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { useRef, useEffect, useState } from "react";
 import { Play, Pause, Heart, Loader2, Cast } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
-import stationPlaceholder from "@/assets/station-placeholder.png";
+const stationPlaceholder = "/station-sphere.webp";
 
 const MARQUEE_SPEED = 40; // pixels per second — constant speed
 

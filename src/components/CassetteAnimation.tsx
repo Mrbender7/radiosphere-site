@@ -1,4 +1,4 @@
-import stationPlaceholder from "@/assets/station-placeholder.png";
+const stationPlaceholder = "/station-sphere.webp";
 
 interface CassetteAnimationProps {
   duration: number;
@@ -114,11 +114,11 @@ export function CassetteAnimation({
             <div className="absolute top-1/2 translate-y-[4px] inset-x-0 h-[1.5px] bg-gradient-to-r from-[hsl(25,50%,25%)] via-[hsl(25,35%,30%)] to-[hsl(25,50%,25%)]" style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.3)' }} />
 
             {/* Center: station logo */}
-            {isLarge && stationLogo && (
+            {isLarge && (
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full overflow-hidden border border-[hsl(30,20%,35%)] vintage-filter" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
                   <img
-                    src={stationLogo.replace('http://', 'https://')}
+                    src={stationLogo ? stationLogo.replace('http://', 'https://') : stationPlaceholder}
                     alt=""
                     className="w-full h-full object-cover"
                     onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }}

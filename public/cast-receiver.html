@@ -453,7 +453,7 @@
               tagsEl.textContent = tags.length > 0 ? tags.slice(0, 4).join(' • ') : '';
 
               const iconImg = document.getElementById('miniIconImg');
-              const stationPlaceholderUrl = 'https://radiosphere1.lovable.app/__l5e/assets-v1/8243e0be-c3b0-4a09-9572-69c56c1ed3c8/station-placeholder.webp';
+              const stationPlaceholderUrl = new URL('/station-sphere.webp', window.location.href).href;
               iconImg.onerror = () => {
                 if (iconImg.getAttribute('src') !== stationPlaceholderUrl) {
                   iconImg.src = stationPlaceholderUrl;

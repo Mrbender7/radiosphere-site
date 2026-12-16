@@ -5,7 +5,7 @@ import { Play, Pause, Heart, Loader2, Volume2, VolumeX, Radio, Cast, Maximize2 }
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { Slider } from "@/components/ui/slider";
 import { CastButton } from "@/components/CastButton";
-import stationPlaceholder from "@/assets/station-placeholder.png";
+const stationPlaceholder = "/station-sphere.webp";
 
 export function DesktopPlayerBar() {
   const {

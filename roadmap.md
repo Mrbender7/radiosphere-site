@@ -1,4 +1,5 @@
 # Tasks
 
-- [x] Replace the podcast receiver central animation with the existing Hiro video, synchronized with playback.
-- [x] Replace the bottom-right shiba with the existing Hiro image, retaining the gentle floating motion confirmed by the user.
+- [x] Détourer la nouvelle sphère sans altérer son intérieur.
+- [x] Remplacer les images de secours des stations et du récepteur radio.
+- [x] Vérifier les logos valides, absents et cassés dans le navigateur, ainsi que les lecteurs desktop, mobile et plein écran.

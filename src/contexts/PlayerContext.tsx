@@ -286,12 +286,12 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
   const updateMediaSession = useCallback((station: RadioStation, playing: boolean) => {
     if (!('mediaSession' in navigator)) return;
     // Use the app's own station placeholder when no logo — ensures the notification always shows a consistent image
-    const artworkUrl = station.logo ? station.logo.replace('http://', 'https://') : new URL('/android-chrome-512x512.png', window.location.origin).href;
+    const artworkUrl = station.logo ? station.logo.replace('http://', 'https://') : new URL('/station-sphere.webp', window.location.origin).href;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: station.name,
       artist: "RadioSphere.be",
       album: station.country || "Live",
-      artwork: [{ src: artworkUrl, sizes: '512x512', type: 'image/png' }],
+      artwork: [{ src: artworkUrl, sizes: '512x512', ...(station.logo ? {} : { type: 'image/webp' }) }],
     });
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   }, []);

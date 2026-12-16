@@ -12,6 +12,7 @@ import { FullScreenPlayer } from "@/components/FullScreenPlayer";
 import { DesktopSidebar } from "@/components/DesktopSidebar";
 import { DesktopPlayerBar } from "@/components/DesktopPlayerBar";
 import { Footer } from "@/components/Footer";
+import { HiroBackground } from "@/components/HiroBackground";
 
 import { HomePage } from "@/pages/HomePage";
 import { HomeSkeleton } from "@/components/HomeSkeleton";
@@ -279,10 +280,12 @@ const Index = () => {
           </ClientOnly>
 
           {/* Main area */}
-          <div className="flex-1 flex flex-col min-w-0">
+          <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
+            <HiroBackground />
+
             {/* Content */}
             <div
-              className={`flex-1 flex flex-col overflow-hidden ${currentStation ? 'pb-28 lg:pb-0' : 'pb-14 lg:pb-0'}`}
+              className={`relative z-10 flex-1 flex flex-col overflow-hidden ${currentStation ? 'pb-28 lg:pb-0' : 'pb-14 lg:pb-0'}`}
               style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
             >
               <Suspense fallback={<PageLoader />}>

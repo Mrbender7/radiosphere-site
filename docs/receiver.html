@@ -453,13 +453,19 @@
               tagsEl.textContent = tags.length > 0 ? tags.slice(0, 4).join(' • ') : '';
 
               const iconImg = document.getElementById('miniIconImg');
-              if (imageUrl) {
-                iconImg.src = imageUrl.replace('http://', 'https://');
-                iconImg.style.display = 'block';
-                iconImg.onerror = () => { iconImg.style.display = 'none'; };
-              } else {
+              const stationPlaceholderUrl = 'https://radiosphere1.lovable.app/__l5e/assets-v1/8243e0be-c3b0-4a09-9572-69c56c1ed3c8/station-placeholder.webp';
+              iconImg.onerror = () => {
+                if (iconImg.getAttribute('src') !== stationPlaceholderUrl) {
+                  iconImg.src = stationPlaceholderUrl;
+                  return;
+                }
+                iconImg.onerror = null;
                 iconImg.style.display = 'none';
-              }
+              };
+              iconImg.style.display = 'block';
+              iconImg.src = imageUrl
+                ? imageUrl.replace(/^http:\/\//i, 'https://')
+                : stationPlaceholderUrl;
 
             } catch (uiError) {
               console.warn('[RS Receiver] UI update failed; continuing media LOAD:', uiError);

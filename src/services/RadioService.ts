@@ -1,6 +1,7 @@
 import { RadioStation, RadioProvider, SearchParams } from "@/types/radio";
 import { fetchWithMirrors, getCachedWorkingMirror, USER_AGENT } from "./radio/mirrors";
 import { filterStationList, isStationSafe } from "./contentFilter";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 import {
   fallbackSearchStations,
   fallbackGetTopStations,
@@ -16,7 +17,7 @@ function normalizeStation(raw: any): RadioStation {
     id: raw.stationuuid || raw.id || "",
     name: raw.name || "Unknown",
     streamUrl: raw.url_resolved || raw.url || "",
-    logo: raw.favicon || "",
+    logo: sanitizeStationLogo(raw.favicon),
     country: raw.country || "",
     countryCode: raw.countrycode || "",
     tags: raw.tags ? raw.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : [],

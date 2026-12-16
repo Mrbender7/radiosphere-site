@@ -7,3 +7,4 @@
 
 - Serve the station fallback artwork as `public/station-sphere.webp` so standalone receivers and the GitHub Pages deployment do not depend on Lovable-only asset routing.
 - Keep the sidebar's uploaded logo in `public/` for portability to the project's external GitHub Pages hosting.
+- Pass station logo URLs through `sanitizeStationLogo` (`src/utils/stationLogo.ts`) at ingestion and render time so broken-SSL third-party domains (e.g. `rtbfradioplayer.be`) never trigger browser/antivirus security alerts.

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { RadioStation } from "@/types/radio";
 import { isInAppBrowser } from "@/utils/inAppBrowser";
 import { isNative as isCapacitorNativeEnv, loadCapacitorPlugin } from "@/utils/nativeBridge";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 
 const CAST_APP_ID = "65257ADB";
 
@@ -308,7 +309,7 @@ export function useCast() {
           plugin.loadMedia({
             streamUrl: station.streamUrl,
             title: station.name,
-            logo: station.logo || "",
+            logo: sanitizeStationLogo(station.logo),
             tags: (station.tags || []).join(","),
             stationId: station.id,
           }).catch((e) =>
@@ -341,8 +342,9 @@ export function useCast() {
           mediaInfo.metadata.title = station.name;
           mediaInfo.metadata.artist = "RadioSphere.be";
 
-          const logoUrl = station.logo
-            ? station.logo.replace("http://", "https://")
+          const cleanLogo = sanitizeStationLogo(station.logo);
+          const logoUrl = cleanLogo
+            ? cleanLogo.replace("http://", "https://")
             : `${window.location.origin}/favicon.png`;
           mediaInfo.metadata.images = [new chr.cast.Image(logoUrl)];
 

@@ -6,6 +6,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { radioBrowserProvider } from "@/services/RadioService";
 import { filterStationList } from "@/services/contentFilter";
 import { fetchWithMirrors } from "@/services/radio/mirrors";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 
 import { MapPin } from "lucide-react";
 
@@ -82,7 +83,7 @@ function normalizeRaw(raw: any): RadioStation {
     id: raw.stationuuid,
     name: raw.name,
     streamUrl: raw.url_resolved || raw.url,
-    logo: raw.favicon || "",
+    logo: sanitizeStationLogo(raw.favicon),
     tags: raw.tags ? raw.tags.split(",").filter(Boolean) : [],
     country: raw.country || "",
     countryCode: raw.countrycode || "",

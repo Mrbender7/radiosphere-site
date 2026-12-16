@@ -4,6 +4,7 @@
  */
 
 import { RadioStation } from "@/types/radio";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 
 const FALLBACK_URL =
   "https://raw.githubusercontent.com/Mrbender7/RadioBrowserAPIBackup/refs/heads/main/data/stations.json";
@@ -19,7 +20,7 @@ function normalizeStation(raw: any): RadioStation {
     id: raw.stationuuid || raw.id || "",
     name: raw.name || "Unknown",
     streamUrl: raw.url_resolved || raw.url || "",
-    logo: raw.favicon || "",
+    logo: sanitizeStationLogo(raw.favicon),
     country: raw.country || "",
     countryCode: raw.countrycode || "",
     tags: raw.tags

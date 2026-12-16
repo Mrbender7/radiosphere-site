@@ -4,6 +4,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { useRef, useEffect, useState } from "react";
 import { Play, Pause, Heart, Loader2, Cast } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 const stationPlaceholder = "/station-sphere.webp";
 
 const MARQUEE_SPEED = 40; // pixels per second — constant speed
@@ -42,6 +43,7 @@ export function MiniPlayer() {
   if (!currentStation) return null;
 
   const fav = isFavorite(currentStation.id);
+  const safeLogo = sanitizeStationLogo(currentStation.logo);
 
   return (
     <div
@@ -50,8 +52,8 @@ export function MiniPlayer() {
       onClick={openFullScreen}
     >
       <div className="w-10 h-10 rounded-md bg-accent flex items-center justify-center overflow-hidden flex-shrink-0" style={{ boxShadow: '0 4px 15px -3px hsla(250, 80%, 50%, 0.4), 0 2px 8px -2px hsla(220, 90%, 60%, 0.25)' }}>
-        {currentStation.logo ? (
-          <img src={currentStation.logo.replace('http://', 'https://')} alt={currentStation.name} loading="lazy" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
+        {safeLogo ? (
+          <img src={safeLogo.replace('http://', 'https://')} alt={currentStation.name} loading="lazy" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
         ) : (
           <img src={stationPlaceholder} alt={currentStation.name} className="w-full h-full object-cover" />
         )}

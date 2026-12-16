@@ -1,3 +1,4 @@
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 const stationPlaceholder = "/station-sphere.webp";
 
 interface CassetteAnimationProps {
@@ -118,7 +119,7 @@ export function CassetteAnimation({
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full overflow-hidden border border-[hsl(30,20%,35%)] vintage-filter" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}>
                   <img
-                    src={stationLogo ? stationLogo.replace('http://', 'https://') : stationPlaceholder}
+                    src={sanitizeStationLogo(stationLogo) ? sanitizeStationLogo(stationLogo).replace('http://', 'https://') : stationPlaceholder}
                     alt=""
                     className="w-full h-full object-cover"
                     onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }}

@@ -11,6 +11,7 @@ import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { TimebackMachine } from "@/components/TimebackMachine";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 const stationPlaceholder = "/station-sphere.webp";
 import tbmLogo from "@/assets/tbm-logo.png";
 
@@ -189,8 +190,8 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
           className="aspect-square rounded-2xl bg-accent shadow-2xl flex items-center justify-center overflow-hidden w-full max-w-[225px]"
           style={{ boxShadow: '0 20px 60px -10px hsla(250, 80%, 50%, 0.5), 0 10px 30px -5px hsla(220, 90%, 60%, 0.3)' }}
         >
-          {currentStation.logo ? (
-            <img src={currentStation.logo.replace('http://', 'https://')} alt={currentStation.name} loading="lazy" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
+          {sanitizeStationLogo(currentStation.logo) ? (
+            <img src={sanitizeStationLogo(currentStation.logo).replace('http://', 'https://')} alt={currentStation.name} loading="lazy" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).src = stationPlaceholder; }} />
           ) : (
             <img src={stationPlaceholder} alt={currentStation.name} className="w-full h-full object-cover" />
           )}

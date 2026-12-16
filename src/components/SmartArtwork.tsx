@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 const stationPlaceholder = "/station-sphere.webp";
 
 interface SmartArtworkProps {
@@ -16,7 +17,8 @@ export function SmartArtwork({
   alt,
   className,
 }: SmartArtworkProps) {
-  const [src, setSrc] = useState(originalUrl || stationPlaceholder);
+  const safeUrl = sanitizeStationLogo(originalUrl);
+  const [src, setSrc] = useState(safeUrl || stationPlaceholder);
 
   return (
     <div className={cn("relative overflow-hidden w-full h-full", className)}>

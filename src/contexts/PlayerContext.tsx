@@ -3,6 +3,7 @@ import { RadioStation } from "@/types/radio";
 import { toast } from "@/hooks/use-toast";
 import { reportStationClick } from "@/services/RadioService";
 import { isStationSafe } from "@/services/contentFilter";
+import { sanitizeStationLogo } from "@/utils/stationLogo";
 
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useCast } from "@/hooks/useCast";
@@ -286,12 +287,13 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
   const updateMediaSession = useCallback((station: RadioStation, playing: boolean) => {
     if (!('mediaSession' in navigator)) return;
     // Use the app's own station placeholder when no logo — ensures the notification always shows a consistent image
-    const artworkUrl = station.logo ? station.logo.replace('http://', 'https://') : new URL('/station-sphere.webp', window.location.origin).href;
+    const cleanLogo = sanitizeStationLogo(station.logo);
+    const artworkUrl = cleanLogo ? cleanLogo.replace('http://', 'https://') : new URL('/station-sphere.webp', window.location.origin).href;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: station.name,
       artist: "RadioSphere.be",
       album: station.country || "Live",
-      artwork: [{ src: artworkUrl, sizes: '512x512', ...(station.logo ? {} : { type: 'image/webp' }) }],
+      artwork: [{ src: artworkUrl, sizes: '512x512', ...(cleanLogo ? {} : { type: 'image/webp' }) }],
     });
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   }, []);
@@ -517,7 +519,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         isPlayingRef.current = true;
         setState(s => ({ ...s, currentStation: station, isBuffering: false, isPlaying: true }));
 
-        const secureLogo = station.logo?.replace('http://', 'https://');
+        const secureLogo = sanitizeStationLogo(station.logo).replace('http://', 'https://');
         updateMediaSession({ ...station, logo: secureLogo }, true);
 
         onStationPlay?.(station);
@@ -559,7 +561,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       streamDeadRef.current = false;
       isPlayingRef.current = false;
       setState(s => ({ ...s, currentStation: station, isBuffering: true, isPlaying: false }));
-      const secureLogo = station.logo?.replace('http://', 'https://');
+      const secureLogo = sanitizeStationLogo(station.logo).replace('http://', 'https://');
       updateMediaSession({ ...station, logo: secureLogo }, true);
 
       if ('vibrate' in navigator) navigator.vibrate(10);

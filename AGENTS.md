@@ -6,3 +6,4 @@
 - The Hiro sprite is a transparent (RGBA) sheet drawn straight on the page background with no opaque box behind it; bump the `?v=` query on its URL whenever the file changes, because Chromecasts cache it aggressively.
 
 - Serve the station fallback artwork as `public/station-sphere.webp` so standalone receivers and the GitHub Pages deployment do not depend on Lovable-only asset routing.
+- Keep the sidebar's uploaded logo in `public/` for portability to the project's external GitHub Pages hosting.

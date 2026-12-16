@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import type { TabId } from "@/components/BottomNav";
-import radioSphereLogo from "@/assets/new-radio-logo.png";
+const radioSphereLogo = "/sidebar-radio-sphere.png";
 import tbmLogo from "@/assets/tbm-logo.png";
 import podcastLogo from "@/assets/podcastsphere-logo.png";
 import googlePlayIcon from "@/assets/google-play-icon.png";
@@ -103,7 +103,7 @@ export function DesktopSidebar({ activeTab, onTabChange }: DesktopSidebarProps) 
           <img
             src={radioSphereLogo}
             alt="RadioSphere.be"
-            className={cn("rounded-xl mix-blend-screen animate-logo-glow flex-shrink-0 object-contain", collapsed ? "w-[60px] h-[60px]" : "w-16 h-16")}
+            className={cn("rounded-xl animate-logo-glow flex-shrink-0 object-contain", collapsed ? "w-[60px] h-[60px]" : "w-16 h-16")}
           />
           {!collapsed && (
             <h1 className="text-xl font-heading font-bold bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">

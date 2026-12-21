@@ -49,6 +49,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
   const seekBlobUrlRef = useRef<string | null>(null);
   const stationIdRef = useRef<string | null>(null);
   const fetchControllerRef = useRef<AbortController | null>(null);
+  const fetchStartedForRef = useRef<string | null>(null);
   const bufferAvailableRef = useRef(false);
   const detectedMimeRef = useRef("audio/mpeg");
 
@@ -187,12 +188,20 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     }
 
     if (stationId !== stationIdRef.current) {
-      console.log("[StreamBuffer] Nouvelle station détectée, démarrage du fetch direct.");
       stationIdRef.current = stationId;
+      fetchStartedForRef.current = null;
+      stopFetch();
       clearBuffer();
+    }
+
+    // Wait until the station is actually playing before opening the recording
+    // connection, so playback never competes with it at startup.
+    if (isPlaying && fetchStartedForRef.current !== stationId) {
+      console.log("[StreamBuffer] Station en lecture, démarrage du fetch direct.");
+      fetchStartedForRef.current = stationId;
       startFetch(currentStation.streamUrl);
     }
-  }, [currentStation?.id, currentStation?.streamUrl, startFetch, stopFetch, clearBuffer]);
+  }, [currentStation?.id, currentStation?.streamUrl, isPlaying, startFetch, stopFetch, clearBuffer]);
 
   useEffect(() => {
     return () => {

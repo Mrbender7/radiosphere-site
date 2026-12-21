@@ -50,6 +50,11 @@ export function cancelPrefetch(stationId: string) {
   }
 }
 
+/** Close every preloaded stream so playback opens the only connection. */
+export function cancelAllPrefetch() {
+  for (const id of Array.from(prefetchCache.keys())) cancelPrefetch(id);
+}
+
 export function useStreamPrefetch() {
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -62,11 +67,12 @@ export function useStreamPrefetch() {
     }, 200);
   }, []);
 
-  const onLeave = useCallback((_station: RadioStation) => {
+  const onLeave = useCallback((station: RadioStation) => {
     if (hoverTimerRef.current) {
       clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
     }
+    cancelPrefetch(station.id);
   }, []);
 
   return { onHover, onLeave };

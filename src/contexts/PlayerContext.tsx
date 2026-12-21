@@ -4,6 +4,7 @@ import { toast } from "@/hooks/use-toast";
 import { reportStationClick } from "@/services/RadioService";
 import { isStationSafe } from "@/services/contentFilter";
 import { sanitizeStationLogo } from "@/utils/stationLogo";
+import { cancelAllPrefetch } from "@/hooks/useStreamPrefetch";
 
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useCast } from "@/hooks/useCast";
@@ -565,23 +566,32 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       updateMediaSession({ ...station, logo: secureLogo }, true);
 
       if ('vibrate' in navigator) navigator.vibrate(10);
+      // Close hover preloads first: the stream must get a single connection.
+      cancelAllPrefetch();
       audio.src = station.streamUrl;
       audio.load();
 
+      // play() is called right away, inside the click, instead of waiting for
+      // `canplay`: browsers that restrict autoplay or preloading (Edge, installed
+      // PWA) may never reach `canplay` on their own.
       const startPlayback = () => {
         audio.play()
           .then(() => {
+            if (currentStationRef.current?.id !== station.id) return;
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
             isPlayingRef.current = true;
             setState(s => ({ ...s, isPlaying: true, isBuffering: false }));
-                startSilentLoop();
+            startSilentLoop();
             startHeartbeat();
-                // Arm 30s anti-zapping Umami tracker — only fires if still playing this station after 30s
+            // Arm 30s anti-zapping Umami tracker — only fires if still playing this station after 30s
             armPlayTracking(station);
           })
           .catch((e) => {
-            console.error("[RadioSphere] Playback failed", e);
-                stopSilentLoop();
+            // AbortError: the source was replaced (new station or retry).
+            // Media errors are handled by the audio `error` listener.
+            if (e?.name !== 'NotAllowedError') return;
+            console.error("[RadioSphere] Playback blocked by the browser", e);
+            stopSilentLoop();
             stopHeartbeat();
             releaseWakeLock();
             cancelPlayTracking();
@@ -590,29 +600,41 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
             setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
             toast({ title: t("player.streamError"), description: t("player.streamErrorDesc"), variant: "destructive" });
           });
-        audio.removeEventListener('canplay', startPlayback);
-        pendingCanplayRef.current = null;
       };
-      audio.addEventListener('canplay', startPlayback);
-      pendingCanplayRef.current = startPlayback;
+      startPlayback();
 
-      const timeout = setTimeout(() => {
-        audio.removeEventListener('canplay', startPlayback);
-        pendingCanplayRef.current = null;
+      const giveUp = () => {
         pendingTimeoutRef.current = null;
-        if (audio.readyState < 3) {
-          console.warn("[RadioSphere] Stream timeout — no canplay after 15s");
-          audio.pause();
-          audio.removeAttribute('src');
-            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
-          setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
-          toast({ title: t("player.timeout"), description: t("player.timeoutDesc"), variant: "destructive" });
+        if (audio.readyState >= 3 || streamDeadRef.current) return;
+        const diag = `N${audio.networkState} R${audio.readyState} E${audio.error?.code ?? 0}`;
+        console.warn("[RadioSphere] Stream timeout — no audio after retry", diag, station.streamUrl);
+        umamiTrack("stream-timeout", { name: String(station.name ?? "unknown").slice(0, 80), diag });
+        audio.pause();
+        audio.removeAttribute('src');
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+        setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
+        toast({ title: t("player.timeout"), description: `${t("player.timeoutDesc")} (${diag})`, variant: "destructive" });
+      };
+
+      // First wait: 8s. Then one fresh connection, and 12s more before giving up.
+      const timeout = setTimeout(() => {
+        if (audio.readyState >= 3 || streamDeadRef.current) {
+          pendingTimeoutRef.current = null;
+          return;
         }
-      }, 15000);
+        console.warn("[RadioSphere] No audio after 8s — retrying with a fresh connection");
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        audio.src = station.streamUrl;
+        audio.load();
+        startPlayback();
+        pendingTimeoutRef.current = setTimeout(giveUp, 12000);
+      }, 8000);
       pendingTimeoutRef.current = timeout;
 
       const clearTimeoutOnCanplay = () => {
-        clearTimeout(timeout);
+        if (pendingTimeoutRef.current) clearTimeout(pendingTimeoutRef.current);
         pendingTimeoutRef.current = null;
         audio.removeEventListener('canplay', clearTimeoutOnCanplay);
         pendingClearCanplayRef.current = null;

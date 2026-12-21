@@ -3,26 +3,12 @@ import App from "./App";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { isInAppBrowser, openInExternalBrowser, copyToClipboard } from "@/utils/inAppBrowser";
 import { forceCsrAndReload, setForceCsr } from "@/utils/forceCsr";
+import { purgeServiceWorkersAndCaches, reloadFresh } from "@/utils/purgeCaches";
 
 async function clearAllCachesAndReload() {
-  try {
-    if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
-    }
-  } catch {
-    /* noop */
-  }
-  try {
-    if (typeof window !== "undefined" && "caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
-    }
-  } catch {
-    /* noop */
-  }
+  await purgeServiceWorkersAndCaches();
   setForceCsr();
-  window.location.reload();
+  reloadFresh();
 }
 
 function RouteErrorFallback() {

@@ -14,7 +14,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   ssgOptions: {
-    script: "async",
     dirStyle: "nested",
     mock: true,
   },
@@ -35,8 +34,26 @@ export default defineConfig(({ mode }) => ({
       manifest: false, // use existing public/manifest.json
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
-        globPatterns: ["**/*.{js,css,html,png,jpg,jpeg,svg,webp,woff,woff2}"],
+        // Precache only the hashed code and fonts. HTML is never precached: each
+        // route has its own pre-rendered page, so serving one cached page for
+        // every route breaks hydration. Images are cached at runtime below.
+        globPatterns: ["assets/**/*.{js,css,woff,woff2}"],
+        cleanupOutdatedCaches: true,
+        navigateFallback: null,
         runtimeCaching: [
+          {
+            // Pages: always try the network first, fall back to the last copy offline
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" &&
+              !/^\/(cast-receiver|cast-ps-receiver|privacy-policy|app-privacy|lite)\.html/.test(url.pathname),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "pages-cache",
+              networkTimeoutSeconds: 4,
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             // Google Fonts stylesheets
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -68,8 +85,6 @@ export default defineConfig(({ mode }) => ({
           },
         ],
         // Don't cache audio streams
-        navigateFallback: "index.html",
-        navigateFallbackDenylist: [/^\/cast-receiver\.html/, /^\/privacy-policy\.html/, /^\/app-privacy\.html/, /^\/sitemap\.xml/, /^\/robots\.txt/],
       },
     }),
   ].filter(Boolean),

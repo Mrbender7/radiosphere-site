@@ -1,50 +1,55 @@
-# Stations en timeout sur radiosphere.be (PC avec Bitdefender)
+# Stations en timeout sur radiosphere.be (PC uniquement)
 
-## Ce que j'ai vérifié
+## Ce qui est établi
 
-- Les quatre stations citées (Radio of Magic, DMagicWorld!, Disneyland 360, Gritty Rock Radio) répondent correctement : flux audio valide, certificat valide, démarrage en 0,2 à 4 secondes.
-- Lues depuis radiosphere.be dans un navigateur sans antivirus, elles démarrent toutes, même avec plusieurs connexions en parallèle.
-- La panne n'apparaît que sur ton PC avec Bitdefender, pas sur téléphone ni dans l'app Android.
+- Les quatre stations citées (Radio of Magic, DMagicWorld!, Disneyland 360, Gritty Rock Radio) répondent correctement : flux audio valide, certificat valide.
+- En reproduisant ton parcours sur radiosphere.be (Rechercher, survol, clic) dans un navigateur neuf, les quatre démarrent sans erreur.
+- Ton test écarte Bitdefender : la panne persiste protection désactivée.
+- Je n'ai donc toujours pas reproduit le timeout. La cause exacte n'est pas confirmée ; elle est propre à ton PC ou à ton navigateur (Edge), en combinaison avec les fragilités du site listées ci-dessous.
 
-Conclusion : les stations et le site ne sont pas en panne. Je n'ai pas pu reproduire le timeout, donc la cause exacte reste à confirmer sur ton PC. La piste la plus probable est le filtrage web de Bitdefender, qui supporte mal la façon dont le site ouvre les flux.
+## Défauts confirmés sur le site en ligne
 
-## Ce que j'ai trouvé dans le site et qui fragilise la lecture
+1. À l'ouverture, la page se recharge toute seule plusieurs fois de suite et affiche brièvement « Something went wrong » avant de se stabiliser (erreur d'affichage au démarrage, constatée sur l'accueil et sur Rechercher).
+2. Jusqu'à trois connexions vers la même station au démarrage : préchargement au survol, lecture, puis enregistrement pour le TimeBack Machine. Le préchargement n'est ni réutilisé ni fermé au clic ; il reste ouvert 15 secondes.
+3. Après 15 secondes sans son, le site abandonne avec « Délai dépassé », sans nouvel essai et sans indiquer pourquoi.
+4. Le son silencieux qui maintient la lecture active est bloqué par les règles de sécurité de la page.
 
-1. Jusqu'à trois connexions vers la même station au démarrage : le préchargement au survol de la carte, la lecture elle-même, puis l'enregistrement pour le TimeBack Machine. Le préchargement n'est jamais réutilisé ni fermé au clic : il reste ouvert 15 secondes pour rien.
-2. Après 15 secondes sans son, le site abandonne et affiche « timeout » sans nouvel essai.
-3. La page d'accueil en ligne se recharge toute seule quelques secondes après l'ouverture (erreur d'affichage au démarrage). Un clic sur une station juste avant ce rechargement est perdu.
-4. Le petit son silencieux qui maintient la lecture active est bloqué par les règles de sécurité de la page.
+## Étape 1 — Corrections
 
-## Étape 1 — Vérification sur ton PC (2 minutes, avant toute modification)
-
-- Dans Bitdefender, désactiver 1 minute « Prévention des menaces en ligne », recharger radiosphere.be et lancer Radio of Magic.
-- Si la station démarre : Bitdefender est confirmé, et les corrections ci-dessous visent à ce que le site fonctionne sans y toucher.
-- Si elle ne démarre toujours pas : me le dire, je chercherai ailleurs (extension du navigateur, version du site gardée en mémoire) avant de modifier quoi que ce soit.
-
-## Étape 2 — Corrections
-
-1. Une seule connexion au démarrage
-   - Fermer le préchargement dès qu'on clique sur une station, et le fermer aussi quand la souris quitte la carte.
-   - Ne lancer l'enregistrement TimeBack Machine qu'une fois le son réellement démarré.
-2. Nouvel essai automatique
-   - Si rien n'arrive après 8 secondes, relancer une fois la connexion avant d'afficher l'erreur ; le message « timeout » n'apparaît qu'après deux échecs.
-3. Rechargement au démarrage
-   - Trouver l'élément de la page d'accueil qui diffère entre la version pré-générée et la version affichée, et le corriger pour supprimer le rechargement automatique.
+1. Démarrage de la page
+   - Corriger l'écart entre la page pré-générée et la page affichée, pour supprimer les rechargements en boucle et l'écran d'erreur à l'ouverture.
+2. Une seule connexion par station
+   - Fermer le préchargement au clic et quand la souris quitte la carte.
+   - Ne lancer l'enregistrement TimeBack Machine qu'une fois le son démarré.
+3. Nouvel essai automatique
+   - Sans son après 8 secondes, relancer une fois la connexion ; « Délai dépassé » n'apparaît qu'après deux échecs.
 4. Son silencieux
-   - Autoriser ce son dans les règles de sécurité de la page.
+   - L'autoriser dans les règles de sécurité de la page.
 
-## Étape 3 — Contrôles après correction
+## Étape 2 — Diagnostic intégré
 
-- Test automatique : les quatre stations démarrent, une seule connexion ouverte avant le son, nouvel essai déclenché quand le premier échoue.
-- Vérification que la page d'accueil ne se recharge plus toute seule.
+- Dans Réglages, un bouton « Tester la lecture » : il lance une station de référence, puis affiche un court rapport à copier (navigateur, version du site, état de la connexion audio, code d'erreur, nombre de connexions ouvertes).
+- Le message « Délai dépassé » reprend la même information en une ligne.
+- Si la panne survit aux corrections, ce rapport désignera la cause au lieu de la deviner.
+
+## Étape 3 — Contrôles
+
+- Test automatique : les quatre stations démarrent, une seule connexion avant le son, relance déclenchée quand le premier essai échoue.
+- La page ne se recharge plus toute seule à l'ouverture, sur l'accueil et sur Rechercher.
 - TimeBack Machine toujours fonctionnel sur une station qui l'autorise.
-- Test final de ta part sur le PC avec Bitdefender actif, seul moyen de confirmer la résolution.
+- Test final de ta part sur le PC, seul moyen de confirmer la résolution.
+
+## Trois vérifications utiles de ton côté (facultatives, 1 minute chacune)
+
+- Ouvrir cette adresse seule dans un nouvel onglet Edge : `https://listen.radioking.com/radio/418372/stream/471466`. Si le son ne part pas non plus, le blocage vient du PC ou du réseau, pas du site.
+- Ouvrir radiosphere.be dans une fenêtre InPrivate (sans extensions ni version gardée en mémoire).
+- Essayer dans un autre navigateur (Chrome ou Firefox) sur le même PC.
 
 ## Détails techniques
 
-- `src/hooks/useStreamPrefetch.ts` : `cancelPrefetch` existe mais n'est appelé nulle part ; l'appeler dans `playInternal` et dans `onLeave`.
+- `src/main.tsx` / `src/routes.tsx` : erreurs React #418/#423 en production, puis `setForceCsr()` + `location.reload()` répétés et rendu de l'ErrorBoundary ; identifier le composant fautif avec un build non minifié.
+- `src/hooks/useStreamPrefetch.ts` : `cancelPrefetch` n'est appelé nulle part ; l'appeler dans `playInternal` et `onLeave`.
 - `src/contexts/StreamBufferContext.tsx` : `startFetch` part dès que `currentStation` change ; le conditionner à `isPlaying`.
-- `src/contexts/PlayerContext.tsx` (lecture locale) : délai unique de 15 s sans relance ; ajouter une relance à 8 s avec remise à zéro de `src`, délai total inchangé. Ajouter un test pour cette règle.
-- `src/main.tsx` : erreurs React #418/#423 constatées en ligne sur `/`, suivies de `setForceCsr()` + `location.reload()`.
-- `index.html` : `media-src 'self' blob: https: http:` à compléter par `data:` pour `SILENCE_DATA_URI`.
+- `src/contexts/PlayerContext.tsx` : relance à 8 s avec remise à zéro de `src`, délai total inchangé ; capturer `networkState`, `readyState`, `error.code` et le dernier événement média pour le rapport. Test unitaire sur la règle de relance.
+- `index.html` : ajouter `data:` à `media-src` pour `SILENCE_DATA_URI`.
 - Aucun changement sur le récepteur Chromecast ni sur l'app Android.

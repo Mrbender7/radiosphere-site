@@ -5,7 +5,6 @@ import { Heart, Play } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { SmartArtwork } from "@/components/SmartArtwork";
 import { cn } from "@/lib/utils";
-import { useStreamPrefetch } from "@/hooks/useStreamPrefetch";
 import type { KeyboardEvent, MouseEvent } from "react";
 
 export type StationViewMode = "small" | "list" | "medium" | "large";
@@ -20,7 +19,6 @@ interface StationCardProps {
 export function StationCard({ station, isFavorite, onToggleFavorite, compact, viewMode }: StationCardProps) {
   const { play, currentStation, isPlaying } = usePlayer();
   const { t } = useTranslation();
-  const { onHover, onLeave } = useStreamPrefetch();
   const isActive = currentStation?.id === station.id;
 
   const favLabel = isFavorite ? t("aria.removeFavorite") : t("aria.addFavorite");
@@ -47,8 +45,6 @@ export function StationCard({ station, isFavorite, onToggleFavorite, compact, vi
     "aria-label": `${playLabel} ${station.name}`,
     onClick: handleCardActivate,
     onKeyDown: handleCardKey,
-    onPointerEnter: () => onHover(station),
-    onPointerLeave: () => onLeave(station),
   };
 
   // viewMode takes priority over compact

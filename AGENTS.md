@@ -10,5 +10,6 @@
 - Pass station logo URLs through `sanitizeStationLogo` (`src/utils/stationLogo.ts`) at ingestion and render time so broken-SSL third-party domains (e.g. `rtbfradioplayer.be`) never trigger browser/antivirus security alerts.
 - Never set `ssgOptions.script` to `async` in `vite.config.ts`: an async module script runs before the pre-rendered markup is parsed once it is cached, which breaks hydration (#418/#423) and triggers reload loops.
 - Never precache HTML or set a Workbox `navigateFallback`: each route has its own pre-rendered page, so navigations use NetworkFirst and only hashed code and fonts are precached.
-- Call `audio.play()` inside the click handler, not from a `canplay` listener, and keep a single connection per station until playback has started (cancel hover prefetch, start the TimeBack Machine fetch after play).
+- Call `audio.play()` inside the click handler, not from a `canplay` listener, and keep a single connection per station until playback has started (start the TimeBack Machine fetch after play).
+- Never preload a station stream before the click (no hover prefetch): live streams are endless, so each preload holds a connection and Chromium then stalls the real playback request.
 

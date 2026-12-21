@@ -4,7 +4,6 @@ import { toast } from "@/hooks/use-toast";
 import { reportStationClick } from "@/services/RadioService";
 import { isStationSafe } from "@/services/contentFilter";
 import { sanitizeStationLogo } from "@/utils/stationLogo";
-import { cancelAllPrefetch } from "@/hooks/useStreamPrefetch";
 
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useCast } from "@/hooks/useCast";
@@ -566,8 +565,6 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       updateMediaSession({ ...station, logo: secureLogo }, true);
 
       if ('vibrate' in navigator) navigator.vibrate(10);
-      // Close hover preloads first: the stream must get a single connection.
-      cancelAllPrefetch();
       audio.src = station.streamUrl;
       audio.load();
 

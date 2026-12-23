@@ -45,10 +45,12 @@ describe("shouldPlaySpot", () => {
     expect(shouldPlaySpot({ ...ready, sleepRemainingSeconds: 600 })).toBe("play");
   });
 
-  it("test mode plays after 20 seconds and ignores the once-a-day rule", () => {
+  it("test mode plays after 20 seconds, on any device, and ignores the once-a-day rule", () => {
     const t = { ...ready, testMode: true, listenedSeconds: 20, stationSeconds: 20, lastPlayedDate: "2026-12-23", optedOut: true };
     expect(shouldPlaySpot(t)).toBe("play");
-    expect(shouldPlaySpot({ ...t, isAndroid: false })).toBe("never");
+    expect(shouldPlaySpot({ ...t, listenedSeconds: 19 })).toBe("wait");
+    expect(shouldPlaySpot({ ...t, isAndroid: false })).toBe("play");
+    expect(shouldPlaySpot({ ...t, isEmbeddedBrowser: true })).toBe("play");
   });
 });
 

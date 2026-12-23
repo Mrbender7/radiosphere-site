@@ -9,7 +9,7 @@ import type { Language } from "@/i18n/translations";
 export const SPOT_AFTER_SECONDS = 9 * 60;
 /** The current station must have played this long (recording needs material). */
 export const SPOT_MIN_STATION_SECONDS = 30;
-/** Test mode (`?spot-test=1`): shortened delays. */
+/** Test mode (`?spot-test=1`): shortened delays, on any device (computer included). */
 export const SPOT_TEST_AFTER_SECONDS = 20;
 export const SPOT_TEST_MIN_STATION_SECONDS = 10;
 /** The message is postponed inside the last minute of a sleep timer. */
@@ -55,7 +55,8 @@ export interface SpotContext {
 export type SpotDecision = "never" | "wait" | "play";
 
 export function shouldPlaySpot(c: SpotContext): SpotDecision {
-  if (!c.isAndroid || c.isEmbeddedBrowser || c.playedThisVisit) return "never";
+  if (c.playedThisVisit) return "never";
+  if (!c.testMode && (!c.isAndroid || c.isEmbeddedBrowser)) return "never";
   if (!c.testMode && (c.optedOut || c.lastPlayedDate === c.today)) return "never";
 
   const after = c.testMode ? SPOT_TEST_AFTER_SECONDS : SPOT_AFTER_SECONDS;

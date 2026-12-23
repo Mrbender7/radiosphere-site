@@ -14,6 +14,7 @@ import {
   SPOT_OPTOUT_KEY,
   SPOT_TEST_AFTER_SECONDS,
   SPOT_TEST_KEY,
+  SPOT_TEST_MIN_STATION_SECONDS,
   localDateKey,
   shouldPlaySpot,
   spotFileForLanguage,
@@ -63,10 +64,19 @@ export function PromoSpot() {
   const { isLive, isPromoDelay, resumeDelayedFrom, resumeLive, parkOnLive } = useStreamBuffer();
   const { isActive: sleepActive, remainingSeconds } = useSleepTimer();
   const { language, t } = useTranslation();
-  const { card } = useSpotUiState();
+  const { card, testStatus } = useSpotUiState();
 
-  const eligibleDevice = useMemo(() => isAndroid() && !isInAppBrowser() && !isCapacitorNative(), []);
   const testMode = useMemo(readTestMode, []);
+  const realDevice = useMemo(() => ({
+    android: isAndroid(),
+    embedded: isInAppBrowser() || isCapacitorNative(),
+  }), []);
+  // Test mode runs everywhere, so the message can be tried on a computer.
+  const eligibleDevice = testMode || (realDevice.android && !realDevice.embedded);
+  /** Test mode only: says on screen what the message is doing. */
+  const report = useCallback((text: string) => {
+    if (testMode) setSpotUiState({ testStatus: text });
+  }, [testMode]);
 
   // Latest values for the timer and audio callbacks (avoids stale closures).
   const latest = useRef({ currentStation, isPlaying, isCasting, isLive, isPromoDelay, sleepActive, remainingSeconds, language, t, resumeDelayedFrom, resumeLive, parkOnLive });
@@ -93,8 +103,9 @@ export function PromoSpot() {
       // No message today rather than a broken one; listening goes on untouched.
       phaseRef.current = "done";
       umamiTrack("app-spot-failed", { reason: "download" });
+      report("Message not played: recording could not be downloaded");
     }
-  }, []);
+  }, [report]);
 
   const start = useCallback(() => {
     const url = spotUrlRef.current;
@@ -122,6 +133,7 @@ export function PromoSpot() {
       }
     } catch { /* noop */ }
     setSpotUiState({ spotPlaying: true, card: null });
+    report("Message on air…");
 
     let started = false;
     let closed = false;
@@ -158,8 +170,10 @@ export function PromoSpot() {
 
       if (!ok) {
         umamiTrack("app-spot-failed", { reason });
+        report(`Message failed (${reason}), back to live`);
         return;
       }
+      report(resumedDelayed ? "Message played, programme resumed where it stopped" : "Message played, programme resumed live");
       umamiTrack("app-spot-played", { lang: now.language, resume: resumedDelayed ? "tbm" : "live" });
       cardTimerRef.current = setTimeout(() => {
         const variant = latest.current.isPromoDelay ? "tbm" : "live";
@@ -186,15 +200,19 @@ export function PromoSpot() {
       timers.push(setTimeout(() => { if (!started) finish(false, "no-start"); }, START_TIMEOUT_MS));
       timers.push(setTimeout(() => finish(false, "too-long"), MAX_SPOT_MS));
     }, 400));
-  }, [testMode]);
+  }, [testMode, report]);
 
   // One-second clock: counts real listening time and decides when to play.
   useEffect(() => {
     if (!eligibleDevice) return;
+    report("Start a station to begin");
     const id = setInterval(() => {
       if (phaseRef.current !== "idle") return;
       const s = latest.current;
-      if (!s.isPlaying || !s.currentStation || globalAudio.paused) return;
+      if (!s.isPlaying || !s.currentStation || globalAudio.paused) {
+        if (listenedRef.current > 0) report(`Paused at ${listenedRef.current} s (counts only while a station plays)`);
+        return;
+      }
       if (s.currentStation.id !== stationIdRef.current) {
         stationIdRef.current = s.currentStation.id;
         stationSecondsRef.current = 0;
@@ -205,8 +223,8 @@ export function PromoSpot() {
       const decision = shouldPlaySpot({
         listenedSeconds: listenedRef.current,
         stationSeconds: stationSecondsRef.current,
-        isAndroid: true,
-        isEmbeddedBrowser: false,
+        isAndroid: realDevice.android,
+        isEmbeddedBrowser: realDevice.embedded,
         optedOut: safeGetItem(SPOT_OPTOUT_KEY) === "1",
         lastPlayedDate: safeGetItem(SPOT_LAST_DATE_KEY),
         today: localDateKey(),
@@ -224,10 +242,20 @@ export function PromoSpot() {
       if (!spotUrlRef.current && !fetchingRef.current && listenedRef.current >= after - PRELOAD_LEAD_SECONDS) {
         void preload();
       }
-      if (decision === "play" && spotUrlRef.current) start();
+      if (decision === "play" && spotUrlRef.current) {
+        start();
+      } else if (testMode) {
+        const minStation = SPOT_TEST_MIN_STATION_SECONDS;
+        if (listenedRef.current < after) report(`${listenedRef.current} / ${after} s of listening`);
+        else if (stationSecondsRef.current < minStation) report(`Waiting for ${minStation} s on this station (${stationSecondsRef.current} s)`);
+        else if (s.isCasting) report("Postponed: Chromecast in use");
+        else if (!s.isLive) report("Postponed: TimeBack Machine rewind in use");
+        else if (decision === "wait") report("Postponed: sleep timer about to end");
+        else report("Downloading the recording…");
+      }
     }, 1000);
     return () => clearInterval(id);
-  }, [eligibleDevice, testMode, preload, start]);
+  }, [eligibleDevice, testMode, realDevice, preload, start, report]);
 
   // Pause or station change during the message: drop it.
   useEffect(() => {
@@ -237,9 +265,10 @@ export function PromoSpot() {
     cleanupRef.current();
     phaseRef.current = "done";
     umamiTrack("app-spot-failed", { reason: "interrupted" });
+    report("Message dropped: paused or station changed");
     // Paused on the same station: the next play must be the live stream.
     if (sameStation) parkOnLive();
-  }, [isPlaying, currentStation?.id, parkOnLive]);
+  }, [isPlaying, currentStation?.id, parkOnLive, report]);
 
   useEffect(() => () => {
     cleanupRef.current();
@@ -247,7 +276,18 @@ export function PromoSpot() {
     if (spotUrlRef.current) URL.revokeObjectURL(spotUrlRef.current);
   }, []);
 
-  if (!card) return null;
+  const testBadge = testMode && testStatus ? (
+    <div
+      role="status"
+      data-testid="app-message-test"
+      className="fixed z-[70] top-2 left-1/2 -translate-x-1/2 max-w-[92vw] rounded-full border border-primary/40 bg-card/95 backdrop-blur px-3 py-1.5 text-[11px] font-medium text-foreground shadow-lg pointer-events-none text-center"
+      style={{ top: "calc(8px + env(safe-area-inset-top, 0px))" }}
+    >
+      Test · {testStatus}
+    </div>
+  ) : null;
+
+  if (!card) return testBadge;
 
   const closeCard = () => {
     umamiTrack("app-spot-card-closed", { variant: card });
@@ -260,6 +300,8 @@ export function PromoSpot() {
   };
 
   return (
+    <>
+    {testBadge}
     <div
       role="dialog"
       aria-label={t("spot.cardTitle")}
@@ -311,5 +353,6 @@ export function PromoSpot() {
         </div>
       </div>
     </div>
+    </>
   );
 }

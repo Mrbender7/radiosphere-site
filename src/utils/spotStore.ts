@@ -6,13 +6,16 @@ export interface SpotUiState {
   spotPlaying: boolean;
   /** Card shown after the message: delayed resume worked ("tbm") or not ("live"). */
   card: null | "tbm" | "live";
+  /** Test mode only (`?spot-test=1`): what the message is doing, shown on screen. */
+  testStatus: string | null;
 }
 
-let state: SpotUiState = { spotPlaying: false, card: null };
-const SERVER_STATE: SpotUiState = { spotPlaying: false, card: null };
+let state: SpotUiState = { spotPlaying: false, card: null, testStatus: null };
+const SERVER_STATE: SpotUiState = { spotPlaying: false, card: null, testStatus: null };
 const listeners = new Set<() => void>();
 
 export function setSpotUiState(patch: Partial<SpotUiState>): void {
+  if ((Object.keys(patch) as (keyof SpotUiState)[]).every((k) => state[k] === patch[k])) return;
   state = { ...state, ...patch };
   listeners.forEach((l) => l());
 }

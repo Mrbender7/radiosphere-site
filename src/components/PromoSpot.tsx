@@ -319,7 +319,7 @@ export function PromoSpot() {
           <X className="w-4 h-4" />
         </button>
         <div className="flex items-start gap-3 pe-7">
-          <img src="/lite-shiba.png" alt="" aria-hidden="true" className="w-12 h-12 object-contain flex-shrink-0" />
+          <img src="/hiro-ok.webp" alt="" aria-hidden="true" width={64} height={64} className="w-16 h-16 object-contain flex-shrink-0" />
           <div className="min-w-0">
             <p className="text-sm font-heading font-bold text-foreground">
               {card === "tbm" ? t("spot.cardTitle") : t("spot.cardTitleLive")}

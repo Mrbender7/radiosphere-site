@@ -13,3 +13,4 @@
 - Call `audio.play()` inside the click handler, not from a `canplay` listener, and keep a single connection per station until playback has started (start the TimeBack Machine fetch after play).
 - Never preload a station stream before the click (no hover prefetch): live streams are endless, so each preload holds a connection and Chromium then stalls the real playback request.
 
+- Never tear down a stream that is still loading during startup (decision lives in `src/utils/streamStartup.ts`): Edge needs 10 s+ of MP3 data before `canplay`, so an early retry restarts its buffering forever; when giving up, call `audio.load()` after removing `src` to really close the connection.

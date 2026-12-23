@@ -4,6 +4,7 @@ import { toast } from "@/hooks/use-toast";
 import { reportStationClick } from "@/services/RadioService";
 import { isStationSafe } from "@/services/contentFilter";
 import { sanitizeStationLogo } from "@/utils/stationLogo";
+import { nextStartupAction, STARTUP_CHECK_MS, STARTUP_MAX_MS } from "@/utils/streamStartup";
 
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useCast } from "@/hooks/useCast";
@@ -186,6 +187,9 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
 
       // Skip heartbeat reload when playing a time-shift blob
       if (audio.src && audio.src.startsWith('blob:')) return;
+      // A reload is already connecting: cutting it again would restart the
+      // browser's (sometimes slow) initial buffering from scratch.
+      if (pendingCanplayRef.current) return;
 
       const isDead = (audio.paused && isPlayingRef.current) ||
         audio.networkState === 3 /* NETWORK_NO_SOURCE */ ||
@@ -266,7 +270,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
         console.warn("[RadioSphere] Stream reload timeout");
         setState(s => ({ ...s, isBuffering: false }));
       }
-    }, 15000);
+    }, STARTUP_MAX_MS);
     pendingTimeoutRef.current = timeout;
 
     const clearTimeoutOnCanplay = () => {
@@ -601,34 +605,52 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       startPlayback();
 
       const giveUp = () => {
-        pendingTimeoutRef.current = null;
-        if (audio.readyState >= 3 || streamDeadRef.current) return;
         const diag = `N${audio.networkState} R${audio.readyState} E${audio.error?.code ?? 0}`;
-        console.warn("[RadioSphere] Stream timeout — no audio after retry", diag, station.streamUrl);
+        console.warn("[RadioSphere] Stream timeout — no audio", diag, station.streamUrl);
         umamiTrack("stream-timeout", { name: String(station.name ?? "unknown").slice(0, 80), diag });
         audio.pause();
         audio.removeAttribute('src');
+        // load() is what actually closes the connection: without it the
+        // browser keeps downloading the abandoned stream in the background.
+        audio.load();
+        stopSilentLoop();
+        stopHeartbeat();
+        releaseWakeLock();
+        isPlayingRef.current = false;
         if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
         setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
         toast({ title: t("player.timeout"), description: `${t("player.timeoutDesc")} (${diag})`, variant: "destructive" });
       };
 
-      // First wait: 8s. Then one fresh connection, and 12s more before giving up.
-      const timeout = setTimeout(() => {
-        if (audio.readyState >= 3 || streamDeadRef.current) {
-          pendingTimeoutRef.current = null;
-          return;
+      // Startup watchdog: a stream that is still loading is never cut (Edge can
+      // need 10 s+ of MP3 data before it reports the stream as playable).
+      const startedAt = Date.now();
+      let retried = false;
+      const checkStartup = () => {
+        pendingTimeoutRef.current = null;
+        if (currentStationRef.current?.id !== station.id) return;
+        const action = nextStartupAction({
+          elapsedMs: Date.now() - startedAt,
+          readyState: audio.readyState,
+          networkState: audio.networkState,
+          retried,
+          dead: streamDeadRef.current,
+        });
+        if (action === "done") return;
+        if (action === "giveUp") { giveUp(); return; }
+        if (action === "retry") {
+          retried = true;
+          console.warn("[RadioSphere] Stream not loading — retrying with a fresh connection");
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          audio.src = station.streamUrl;
+          audio.load();
+          startPlayback();
         }
-        console.warn("[RadioSphere] No audio after 8s — retrying with a fresh connection");
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-        audio.src = station.streamUrl;
-        audio.load();
-        startPlayback();
-        pendingTimeoutRef.current = setTimeout(giveUp, 12000);
-      }, 8000);
-      pendingTimeoutRef.current = timeout;
+        pendingTimeoutRef.current = setTimeout(checkStartup, STARTUP_CHECK_MS);
+      };
+      pendingTimeoutRef.current = setTimeout(checkStartup, STARTUP_CHECK_MS);
 
       const clearTimeoutOnCanplay = () => {
         if (pendingTimeoutRef.current) clearTimeout(pendingTimeoutRef.current);

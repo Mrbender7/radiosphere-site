@@ -126,8 +126,12 @@ const Index = () => {
   useEffect(() => {
     const tab = ROUTE_TO_TAB[location.pathname] || "home";
     const privacy = location.pathname === "/privacy";
-    setActiveTab(tab);
-    setShowPrivacy(privacy);
+    // startTransition: a synchronous update here re-renders the Suspense
+    // boundary before it has finished hydrating (React #421).
+    startTransition(() => {
+      setActiveTab(tab);
+      setShowPrivacy(privacy);
+    });
   }, []);
 
   useEffect(() => {
@@ -138,7 +142,7 @@ const Index = () => {
       startTransition(() => setShowWelcome(true));
     }
   }, []);
-  useEffect(() => { setIsMounted(true); }, []);
+  useEffect(() => { startTransition(() => setIsMounted(true)); }, []);
   const { favorites, toggleFavorite, isFavorite, recent } = useFavoritesContext();
   const { isFullScreen, closeFullScreen, currentStation } = usePlayer();
   const { setLanguage } = useTranslation();

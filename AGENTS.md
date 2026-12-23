@@ -14,3 +14,7 @@
 - Never preload a station stream before the click (no hover prefetch): live streams are endless, so each preload holds a connection and Chromium then stalls the real playback request.
 
 - Never tear down a stream that is still loading during startup (decision lives in `src/utils/streamStartup.ts`): Edge needs 10 s+ of MP3 data before `canplay`, so an early retry restarts its buffering forever; when giving up, call `audio.load()` after removing `src` to really close the connection.
+
+- The Radio Sphere audio message (`src/components/PromoSpot.tsx`, rules in `src/utils/promoSpot.ts`) plays on the shared `globalAudio` element from a `blob:` URL, which the player's recovery logic already ignores; a second audio element would lose the media session on a locked Android screen.
+- Resume after the message uses continuous delayed playback (Media Source Extensions in `StreamBufferContext`), never a finite replay blob: a replay ends with a jump to live that loses the same seconds anyway. Every failure path falls back to the live stream.
+- Message recordings live in `public/audio/radiosphere-<lang>.mp3`; keep file names, test ids and class names free of ad-like words (`ad`, `promo`, `banner`, `sponsor`) so content blockers do not hide them.

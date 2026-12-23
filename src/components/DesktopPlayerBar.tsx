@@ -1,3 +1,4 @@
+import { useSpotUiState } from "@/utils/spotStore";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -15,6 +16,8 @@ export function DesktopPlayerBar() {
   } = usePlayer();
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
+  const { spotPlaying } = useSpotUiState();
+  const displayName = spotPlaying ? t("spot.nowPlaying") : currentStation?.name ?? "";
 
   if (!currentStation) {
     return (
@@ -56,7 +59,7 @@ export function DesktopPlayerBar() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-heading font-bold bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(280,80%,60%)] bg-clip-text text-transparent truncate group-hover:opacity-90 transition-opacity">
-            {currentStation.name}
+            {displayName}
           </p>
           <p className="text-xs text-muted-foreground truncate">
             {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : currentStation.country}

@@ -1,3 +1,4 @@
+import { SPOT_TRANSLATIONS } from "./spotTranslations";
 export type Language = "fr" | "en" | "es" | "de" | "ja" | "it" | "nl" | "pt" | "pt-BR" | "pl" | "zh" | "zh-TW" | "tr" | "ru" | "uk" | "sv" | "id" | "ms" | "th" | "ar" | "hi";
 
 export const LANGUAGE_OPTIONS: { value: Language; flag: string; flagUrl: string; label: string }[] = [
@@ -5223,6 +5224,11 @@ const TBM_QUOTA_DESCRIPTIONS: Record<Language, string> = {
 
 Object.entries(TBM_QUOTA_DESCRIPTIONS).forEach(([language, description]) => {
   translations[language as Language]["tbmQuota.description"] = description;
+});
+
+// Radio Sphere audio message and its card, explicit for every language.
+Object.entries(SPOT_TRANSLATIONS).forEach(([language, strings]) => {
+  Object.assign(translations[language as Language], strings);
 });
 
 export default translations as unknown as Record<Language, Record<string, string>>;

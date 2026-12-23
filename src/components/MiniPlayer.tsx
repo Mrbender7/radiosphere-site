@@ -1,3 +1,4 @@
+import { useSpotUiState } from "@/utils/spotStore";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -13,6 +14,8 @@ export function MiniPlayer() {
   const { currentStation, isPlaying, isBuffering, togglePlay, openFullScreen, isCasting, castDeviceName } = usePlayer();
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
+  const { spotPlaying } = useSpotUiState();
+  const displayName = spotPlaying ? t("spot.nowPlaying") : currentStation?.name ?? "";
   const textContainerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const [needsMarquee, setNeedsMarquee] = useState(false);
@@ -38,7 +41,7 @@ export function MiniPlayer() {
     return () => {
       observer.disconnect();
     };
-  }, [currentStation?.name]);
+  }, [displayName]);
 
   if (!currentStation) return null;
 
@@ -63,15 +66,15 @@ export function MiniPlayer() {
       {/* Text zone */}
       <div className="flex-1 min-w-0">
         {/* Hidden measurer */}
-        <span ref={measureRef} className="text-lg font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{currentStation.name}</span>
+        <span ref={measureRef} className="text-lg font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{displayName}</span>
         <div ref={textContainerRef} className="overflow-hidden">
           <p
             className={`text-lg font-heading font-bold bg-gradient-to-r from-[hsl(220,90%,60%)] to-[hsl(280,80%,60%)] bg-clip-text text-transparent whitespace-nowrap ${needsMarquee ? "w-fit animate-marquee" : ""}`}
             style={needsMarquee ? { animationDuration: `${marqueeDuration}s` } : undefined}
           >
             {needsMarquee
-              ? <>{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</>
-              : currentStation.name
+              ? <>{displayName}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;{displayName}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</>
+              : displayName
             }
           </p>
         </div>

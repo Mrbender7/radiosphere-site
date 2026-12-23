@@ -8,6 +8,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { SleepTimerProvider } from "@/contexts/SleepTimerContext";
 import { BottomNav, TabId } from "@/components/BottomNav";
 import { MiniPlayer } from "@/components/MiniPlayer";
+import { PromoSpot } from "@/components/PromoSpot";
 import { FullScreenPlayer } from "@/components/FullScreenPlayer";
 import { DesktopSidebar } from "@/components/DesktopSidebar";
 import { DesktopPlayerBar } from "@/components/DesktopPlayerBar";
@@ -311,6 +312,7 @@ const Index = () => {
 
         <ClientOnly>
           <FullScreenPlayer onTagClick={handleTagClick} />
+          <PromoSpot />
           <ExitConfirmDialog open={showExitDialog} onOpenChange={setShowExitDialog} />
           <WelcomeModal
             open={showWelcome}

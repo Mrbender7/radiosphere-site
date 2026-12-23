@@ -31,6 +31,7 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
     stopRecording,
     seekBack,
     returnToLive,
+    isPromoDelay,
   } = useStreamBuffer();
 
   const { canUseTBM, isWarning, trackUsage, isMobile: isMobileQuota } = useTBMQuota();
@@ -40,14 +41,15 @@ export function TimebackMachine({ onClose, onRecordingResult }: TimebackMachineP
   const timelineRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Track usage every second when not live (seeking)
+  // Track usage every second when not live (seeking). The slight delay that
+  // follows the Radio Sphere message is not the listener's choice: not counted.
   useEffect(() => {
-    if (isLive || !isMobileQuota) return;
+    if (isLive || isPromoDelay || !isMobileQuota) return;
     const interval = setInterval(() => {
       trackUsage();
     }, 1000);
     return () => clearInterval(interval);
-  }, [isLive, isMobileQuota, trackUsage]);
+  }, [isLive, isPromoDelay, isMobileQuota, trackUsage]);
 
   // Show warning toast once at 8 min
   useEffect(() => {

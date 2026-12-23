@@ -23,6 +23,36 @@ interface StreamBufferContextType {
   stopRecording: () => Promise<{ blob: Blob; fileName: string } | null>;
   seekBack: (seconds: number) => void;
   returnToLive: () => void;
+  /** True while playback runs slightly behind live after the Radio Sphere message. */
+  isPromoDelay: boolean;
+  /**
+   * Continuous delayed playback from what was recorded at `fromTime` (ms epoch):
+   * the programme resumes where it was interrupted and stays that far behind
+   * live, without any jump. Returns false when this station/browser cannot do it.
+   */
+  resumeDelayedFrom: (fromTime: number) => boolean;
+  /** Reconnect to the live stream and play it. */
+  resumeLive: () => void;
+  /** Point the player back at the live stream without starting playback. */
+  parkOnLive: () => void;
+}
+
+/** State of the continuous delayed playback (Media Source Extensions). */
+interface DelayedPlayback {
+  ms: MediaSource;
+  sb: SourceBuffer | null;
+  queue: Uint8Array[];
+  url: string;
+  lastTime: number;
+  lastProgressAt: number;
+  pausedSince: number;
+}
+
+function mseMimeFor(mime: string): string {
+  const m = mime.toLowerCase();
+  if (m === "audio/aacp" || m === "audio/x-aac") return "audio/aac";
+  if (m === "audio/mp3" || m === "audio/x-mpeg") return "audio/mpeg";
+  return m;
 }
 
 const StreamBufferContext = createContext<StreamBufferContextType | null>(null);
@@ -52,6 +82,8 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
   const fetchStartedForRef = useRef<string | null>(null);
   const bufferAvailableRef = useRef(false);
   const detectedMimeRef = useRef("audio/mpeg");
+  const delayedRef = useRef<DelayedPlayback | null>(null);
+  const delayedFallbackRef = useRef<() => void>(() => {});
 
   const [bufferSeconds, setBufferSeconds] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
@@ -60,8 +92,44 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
   const [bufferAvailable, setBufferAvailable] = useState(false);
   const [recordingAvailable, setRecordingAvailable] = useState(false);
   const [currentSeekOffsetSeconds, setCurrentSeekOffsetSeconds] = useState(0);
+  const [isPromoDelay, setIsPromoDelay] = useState(false);
+
+  const teardownDelayed = useCallback(() => {
+    const d = delayedRef.current;
+    if (!d) return;
+    delayedRef.current = null;
+    try { URL.revokeObjectURL(d.url); } catch { /* noop */ }
+    setIsPromoDelay(false);
+  }, []);
+
+  // Feed the delayed player: append what the recording connection received,
+  // and drop what was already played so memory stays flat.
+  const pumpDelayed = useCallback(() => {
+    const d = delayedRef.current;
+    if (!d || !d.sb || d.sb.updating || d.ms.readyState !== "open") return;
+    try {
+      const t = globalAudio.currentTime;
+      const b = d.sb.buffered;
+      if (b.length > 0 && t - b.start(0) > 60) {
+        d.sb.remove(b.start(0), t - 20);
+        return; // 'updateend' pumps again
+      }
+      if (d.queue.length === 0) return;
+      let total = 0;
+      for (const q of d.queue) total += q.byteLength;
+      const merged = new Uint8Array(total);
+      let off = 0;
+      for (const q of d.queue) { merged.set(q, off); off += q.byteLength; }
+      d.queue = [];
+      d.sb.appendBuffer(merged);
+    } catch (e) {
+      console.warn("[StreamBuffer] Delayed playback failed, back to live:", e);
+      delayedFallbackRef.current();
+    }
+  }, []);
 
   const clearBuffer = useCallback(() => {
+    teardownDelayed();
     chunksRef.current = [];
     totalBytesRef.current = 0;
     cumulativeBytesRef.current = 0;
@@ -81,7 +149,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
       URL.revokeObjectURL(seekBlobUrlRef.current);
       seekBlobUrlRef.current = null;
     }
-  }, []);
+  }, [teardownDelayed]);
 
   const trimBuffer = useCallback(() => {
     while (totalBytesRef.current > MAX_BUFFER_BYTES && chunksRef.current.length > 0) {
@@ -161,10 +229,18 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
 
             trimBuffer();
             updateBufferSeconds();
+
+            const delayed = delayedRef.current;
+            if (delayed) {
+              delayed.queue.push(value);
+              pumpDelayed();
+            }
           }
         } catch (err: any) {
           // On ignore les erreurs d'annulation normales
         }
+        // The recording connection ended: delayed playback has nothing left to play.
+        if (!controller.signal.aborted && delayedRef.current) delayedFallbackRef.current();
       };
       readLoop();
     } catch (e: any) {
@@ -174,7 +250,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
       setBufferAvailable(false);
       setRecordingAvailable(false);
     }
-  }, [stopFetch, trimBuffer, updateBufferSeconds]);
+  }, [stopFetch, trimBuffer, updateBufferSeconds, pumpDelayed]);
 
   // Surveillance de la station pour lancer le fetch
   useEffect(() => {
@@ -269,6 +345,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
   }, [isRecording, currentStation?.name, t]);
 
   const returnToLiveInternal = useCallback(() => {
+    teardownDelayed();
     if (seekBlobUrlRef.current) {
       URL.revokeObjectURL(seekBlobUrlRef.current);
       seekBlobUrlRef.current = null;
@@ -283,7 +360,131 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     }
     setIsLive(true);
     setCurrentSeekOffsetSeconds(0);
-  }, [currentStation?.streamUrl]);
+  }, [currentStation?.streamUrl, teardownDelayed]);
+
+  const parkOnLive = useCallback(() => {
+    teardownDelayed();
+    if (seekBlobUrlRef.current) {
+      URL.revokeObjectURL(seekBlobUrlRef.current);
+      seekBlobUrlRef.current = null;
+    }
+    const streamUrl = currentStation?.streamUrl;
+    if (streamUrl && globalAudio.src && globalAudio.src.startsWith("blob:")) {
+      globalAudio.pause();
+      globalAudio.src = streamUrl;
+    }
+    setIsLive(true);
+    setCurrentSeekOffsetSeconds(0);
+  }, [currentStation?.streamUrl, teardownDelayed]);
+
+  // Any failure of the delayed playback falls back to the live stream; when
+  // the player is paused (user pause, Cast), it must not start playing again.
+  useEffect(() => {
+    delayedFallbackRef.current = () => {
+      if (globalAudio.paused) parkOnLive();
+      else returnToLiveInternal();
+    };
+  }, [parkOnLive, returnToLiveInternal]);
+
+  const resumeDelayedFrom = useCallback((fromTime: number): boolean => {
+    try {
+      const MS = (window as unknown as { MediaSource?: typeof MediaSource }).MediaSource;
+      if (!MS || !bufferAvailableRef.current) return false;
+      const mime = mseMimeFor(detectedMimeRef.current);
+      if (!MS.isTypeSupported(mime)) return false;
+
+      const chunks = chunksRef.current;
+      if (chunks.length < 2) return false;
+      // The recording must reach back to the interruption.
+      if (chunks[0].time > fromTime + 2000) return false;
+      let startIdx = -1;
+      for (let i = 0; i < chunks.length; i++) {
+        if (chunks[i].time >= fromTime) { startIdx = i; break; }
+      }
+      if (startIdx < 0) return false;
+
+      teardownDelayed();
+      if (seekBlobUrlRef.current) {
+        URL.revokeObjectURL(seekBlobUrlRef.current);
+        seekBlobUrlRef.current = null;
+      }
+
+      const ms = new MS();
+      const url = URL.createObjectURL(ms);
+      const now = Date.now();
+      const d: DelayedPlayback = {
+        ms, sb: null, url,
+        queue: chunks.slice(startIdx).map((c) => c.data),
+        lastTime: 0, lastProgressAt: now, pausedSince: 0,
+      };
+      delayedRef.current = d;
+      ms.addEventListener("sourceopen", () => {
+        if (delayedRef.current !== d) return;
+        try {
+          d.sb = ms.addSourceBuffer(mime);
+          d.sb.addEventListener("updateend", pumpDelayed);
+          d.sb.addEventListener("error", () => {
+            if (delayedRef.current === d) delayedFallbackRef.current();
+          });
+          pumpDelayed();
+        } catch (e) {
+          console.warn("[StreamBuffer] Delayed playback unavailable, back to live:", e);
+          if (delayedRef.current === d) delayedFallbackRef.current();
+        }
+      }, { once: true });
+
+      console.log("[StreamBuffer] Reprise en différé continu, retard ≈", Math.round((now - chunks[startIdx].time) / 1000), "s");
+      globalAudio.pause();
+      globalAudio.src = url;
+      globalAudio.load();
+      globalAudio.play().catch(() => {});
+      setIsLive(false);
+      setCurrentSeekOffsetSeconds(Math.round((now - chunks[startIdx].time) / 1000));
+      setIsPromoDelay(true);
+      return true;
+    } catch (e) {
+      console.warn("[StreamBuffer] Delayed playback could not start:", e);
+      teardownDelayed();
+      return false;
+    }
+  }, [pumpDelayed, teardownDelayed]);
+
+  // Watchdog of the delayed playback: it is skipped by the player's own
+  // heartbeat (blob: source), so a stall or a long pause is handled here.
+  useEffect(() => {
+    if (!isPromoDelay) return;
+    const id = setInterval(() => {
+      const d = delayedRef.current;
+      if (!d) return;
+      const now = Date.now();
+      if (!globalAudio.src || !globalAudio.src.startsWith("blob:")) {
+        // The player was reloaded elsewhere (Cast, recovery): just forget the delay.
+        teardownDelayed();
+        setIsLive(true);
+        setCurrentSeekOffsetSeconds(0);
+        return;
+      }
+      if (globalAudio.paused) {
+        if (!d.pausedSince) d.pausedSince = now;
+        else if (now - d.pausedSince > 5000) parkOnLive();
+        return;
+      }
+      d.pausedSince = 0;
+      if (globalAudio.currentTime !== d.lastTime) {
+        d.lastTime = globalAudio.currentTime;
+        d.lastProgressAt = now;
+      } else if (now - d.lastProgressAt > 10000) {
+        console.warn("[StreamBuffer] Delayed playback stalled, back to live");
+        returnToLiveInternal();
+      }
+    }, 2000);
+    return () => clearInterval(id);
+  }, [isPromoDelay, parkOnLive, returnToLiveInternal, teardownDelayed]);
+
+  // A pause during the delayed playback ends it: the next play is live.
+  useEffect(() => {
+    if (isPromoDelay && !isPlaying) parkOnLive();
+  }, [isPromoDelay, isPlaying, parkOnLive]);
 
   const seekBack = useCallback((seconds: number) => {
     if (seconds <= 0) {
@@ -292,6 +493,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     }
     const chunks = chunksRef.current;
     if (chunks.length < 2) return;
+    teardownDelayed();
     const now = Date.now();
     const targetTime = now - seconds * 1000;
     let startIdx = 0;
@@ -317,7 +519,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
     globalAudio.load();
     globalAudio.play().catch(() => {});
     setIsLive(false);
-  }, [returnToLiveInternal]);
+  }, [returnToLiveInternal, teardownDelayed]);
 
   const returnToLive = useCallback(() => {
     if (isLive) return;
@@ -354,6 +556,7 @@ export function StreamBufferProvider({ children }: { children: React.ReactNode }
       bufferSeconds, isRecording, recordingDuration, isLive, canSeekBack,
       bufferAvailable, recordingAvailable, currentSeekOffsetSeconds,
       startRecording, stopRecording, seekBack, returnToLive,
+      isPromoDelay, resumeDelayedFrom, resumeLive: returnToLiveInternal, parkOnLive,
     }}>
       {children}
     </StreamBufferContext.Provider>

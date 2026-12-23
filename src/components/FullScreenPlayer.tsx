@@ -1,3 +1,4 @@
+import { useSpotUiState } from "@/utils/spotStore";
 import { useState, useRef, useEffect } from "react";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
@@ -21,6 +22,8 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
   const { currentStation, isPlaying, isBuffering, togglePlay, volume, setVolume, isFullScreen, closeFullScreen, isCasting, castDeviceName } = usePlayer();
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
+  const { spotPlaying } = useSpotUiState();
+  const displayName = spotPlaying ? t("spot.nowPlaying") : currentStation?.name ?? "";
   
   const { isRecording, isLive, bufferAvailable, recordingAvailable } = useStreamBuffer();
 
@@ -67,7 +70,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
       cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [currentStation?.name, isFullScreen, isPlaying]);
+  }, [displayName, isFullScreen, isPlaying]);
 
   if (!isFullScreen || !currentStation) return null;
 
@@ -235,15 +238,15 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
                 {/* Station name with visualizer + marquee */}
                 <div className="flex flex-col items-center gap-2 min-w-0">
                   {/* Hidden measurer */}
-                  <span ref={measureRef} className="text-3xl sm:text-4xl font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{currentStation.name}</span>
+                  <span ref={measureRef} className="text-3xl sm:text-4xl font-heading font-bold whitespace-nowrap absolute invisible pointer-events-none">{displayName}</span>
                   <div ref={textContainerRef} className="overflow-hidden w-full min-w-0">
                     <p
                       className={`text-3xl sm:text-4xl font-heading font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent whitespace-nowrap mx-auto ${needsMarquee ? "w-fit animate-marquee" : ""}`}
                       style={needsMarquee ? { animationDuration: `${marqueeDuration}s` } : undefined}
                     >
                       {needsMarquee
-                        ? <>{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;{currentStation.name}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</>
-                        : currentStation.name
+                        ? <>{displayName}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;{displayName}&nbsp;&nbsp;&nbsp;•&nbsp;&nbsp;&nbsp;</>
+                        : displayName
                       }
                     </p>
                   </div>

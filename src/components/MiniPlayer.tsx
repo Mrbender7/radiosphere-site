@@ -1,9 +1,11 @@
 import { useSpotUiState } from "@/utils/spotStore";
+import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useRef, useEffect, useState } from "react";
-import { Play, Pause, Heart, Loader2, Cast } from "lucide-react";
+import { Play, Pause, Heart, Loader2, Cast, Music2 } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { sanitizeStationLogo } from "@/utils/stationLogo";
 const stationPlaceholder = "/station-sphere.webp";
@@ -15,6 +17,7 @@ export function MiniPlayer() {
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
   const { spotPlaying } = useSpotUiState();
+  const { song } = useNowPlaying();
   const displayName = spotPlaying ? t("spot.nowPlaying") : currentStation?.name ?? "";
   const textContainerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
@@ -78,7 +81,7 @@ export function MiniPlayer() {
             }
           </p>
         </div>
-        <p className="text-xs text-muted-foreground truncate flex items-center gap-1">
+        <p className="text-xs text-muted-foreground truncate flex items-center gap-1 min-w-0">
           {isCasting && (
             <>
               <Cast className="w-3 h-3 text-primary" />
@@ -86,7 +89,14 @@ export function MiniPlayer() {
               <span>•</span>
             </>
           )}
-          {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : ''}
+          {song ? (
+            <span key={song.display} data-testid="mini-player-song" className="flex flex-1 items-center gap-1 min-w-0 text-foreground/80">
+              <Music2 className="w-3 h-3 shrink-0 text-primary" />
+              <SongTitleMarquee text={song.display} />
+            </span>
+          ) : (
+            currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : ''
+          )}
         </p>
       </div>
       <button

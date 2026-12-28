@@ -236,3 +236,18 @@ html[dir="rtl"] .rtl-flip {
 .shiba-puff > span:nth-child(5) { width: 22px; height: 22px; left: 8px;  top: 44px; }
 .shiba-puff > span:nth-child(6) { width: 18px; height: 18px; left: 30px; top: 4px;  }
 .shiba-puff > span:nth-child(7) { width: 20px; height: 20px; left: 28px; top: 56px; }
+
+/* Current song line in the players: only the text scrolls when it is too long. */
+@keyframes song-title-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--song-scroll-distance))); }
+}
+.song-title-scrolling {
+  animation: song-title-scroll var(--song-scroll-duration) linear infinite;
+}
+html[dir="rtl"] .song-title-window { direction: ltr; }
+@media (prefers-reduced-motion: reduce) {
+  .song-title-window { overflow-x: auto; }
+  .song-title-scrolling { animation: none; transform: none; }
+  .song-title-repeat { display: none; }
+}

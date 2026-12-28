@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { FavoritesProvider, useFavoritesContext } from "@/contexts/FavoritesContext";
 import { PlayerProvider } from "@/contexts/PlayerContext";
 import { StreamBufferProvider } from "@/contexts/StreamBufferContext";
+import { NowPlayingProvider } from "@/contexts/NowPlayingContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Index from "./pages/Index";
 import { SEOLinks } from "@/components/SEOLinks";
@@ -20,7 +21,7 @@ function CoreProviders({ children }: { children: React.ReactNode }) {
   return (
     <PlayerProvider onStationPlay={addRecent}>
       <StreamBufferProvider>
-        {children}
+        <NowPlayingProvider>{children}</NowPlayingProvider>
       </StreamBufferProvider>
     </PlayerProvider>
   );

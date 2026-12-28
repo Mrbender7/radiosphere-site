@@ -1,8 +1,10 @@
 import { useSpotUiState } from "@/utils/spotStore";
+import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { Play, Pause, Heart, Loader2, Volume2, VolumeX, Radio, Cast, Maximize2 } from "lucide-react";
+import { Play, Pause, Heart, Loader2, Volume2, VolumeX, Radio, Cast, Maximize2, Music2 } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { Slider } from "@/components/ui/slider";
 import { CastButton } from "@/components/CastButton";
@@ -17,6 +19,7 @@ export function DesktopPlayerBar() {
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
   const { spotPlaying } = useSpotUiState();
+  const { song } = useNowPlaying();
   const displayName = spotPlaying ? t("spot.nowPlaying") : currentStation?.name ?? "";
 
   if (!currentStation) {
@@ -61,9 +64,16 @@ export function DesktopPlayerBar() {
           <p className="text-sm font-heading font-bold bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(280,80%,60%)] bg-clip-text text-transparent truncate group-hover:opacity-90 transition-opacity">
             {displayName}
           </p>
-          <p className="text-xs text-muted-foreground truncate">
-            {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : currentStation.country}
-          </p>
+          {song ? (
+            <p key={song.display} data-testid="player-song" className="flex items-center gap-1 min-w-0 text-xs text-foreground/80">
+              <Music2 className="w-3 h-3 shrink-0 text-primary" />
+              <SongTitleMarquee text={song.display} />
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground truncate">
+              {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : currentStation.country}
+            </p>
+          )}
           {isCasting && castDeviceName && (
             <div className="flex items-center gap-1 mt-0.5">
               <Cast className="w-3 h-3 text-primary" />

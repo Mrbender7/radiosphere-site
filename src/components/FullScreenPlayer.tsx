@@ -1,12 +1,14 @@
 import { useSpotUiState } from "@/utils/spotStore";
 import { useState, useRef, useEffect } from "react";
+import { useNowPlaying } from "@/contexts/NowPlayingContext";
+import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { umamiTrack } from "@/utils/umamiTracking";
 
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
-import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download } from "lucide-react";
+import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, Music2 } from "lucide-react";
 import { CastButton } from "@/components/CastButton";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { TimebackMachine } from "@/components/TimebackMachine";
@@ -23,6 +25,7 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
   const { isFavorite, toggleFavorite } = useFavoritesContext();
   const { t } = useTranslation();
   const { spotPlaying } = useSpotUiState();
+  const { song } = useNowPlaying();
   const displayName = spotPlaying ? t("spot.nowPlaying") : currentStation?.name ?? "";
   
   const { isRecording, isLive, bufferAvailable, recordingAvailable } = useStreamBuffer();
@@ -268,9 +271,16 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
                     </div>
                   )}
                 </div>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : currentStation.country}
-                </p>
+                {song ? (
+                  <p key={song.display} data-testid="full-player-song" className="flex items-center justify-center gap-1.5 w-full min-w-0 h-5 mt-1 text-sm text-foreground/85">
+                    <Music2 className="w-3.5 h-3.5 shrink-0 text-primary" />
+                    <SongTitleMarquee text={song.display} centered />
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {currentStation.tags.length > 0 ? currentStation.tags.slice(0, 2).join(' • ') : currentStation.country}
+                  </p>
+                )}
               </div>
               <button
                 onClick={() => toggleFavorite(currentStation)}

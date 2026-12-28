@@ -49,6 +49,15 @@
             margin-bottom: 2.5rem;
         }
 
+        .brand-logo {
+            display: block;
+            width: 112px;
+            height: 112px;
+            object-fit: contain;
+            margin: 0 auto 1rem;
+            filter: drop-shadow(0 0 24px rgba(74, 144, 255, 0.35));
+        }
+
         .header h1 {
             font-size: 2.2rem;
             font-weight: 800;
@@ -195,6 +204,50 @@
             text-decoration: underline;
         }
 
+        .developer-name { color: var(--text-main); }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin-top: 2rem;
+            padding-top: 1.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+        }
+
+        .social-links a:hover {
+            color: #fff;
+            border-color: rgba(74, 144, 255, 0.65);
+            background: rgba(74, 144, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .social-links a:focus-visible {
+            outline: 2px solid var(--accent-start);
+            outline-offset: 3px;
+        }
+
+        .social-links svg {
+            width: 21px;
+            height: 21px;
+            fill: currentColor;
+        }
+
         @media (max-width: 600px) {
             .card { padding: 1.5rem; }
             .header h1 { font-size: 1.6rem; }
@@ -206,6 +259,7 @@
     <div class="container">
         <div class="card">
             <div class="header">
+                <img class="brand-logo" src="/sidebar-radio-sphere.png" alt="Radio Sphere" width="112" height="112">
                 <h1>Radio Sphere</h1>
                 <p>Politique de Confidentialité / Privacy Policy</p>
             </div>
@@ -221,7 +275,7 @@
             <div id="fr" class="lang-section active">
                 <div class="policy">
                     <h2>Politique de Confidentialité Web</h2>
-                    <span class="date">Dernière mise à jour : 15 mars 2026</span>
+                    <span class="date">Dernière mise à jour : 28 décembre 2026</span>
 
                     <p>Bienvenue sur le site web <strong>radiosphere.be</strong>. Cette politique détaille la gestion de vos données conformément au Règlement Général sur la Protection des Données (RGPD) européen.</p>
 
@@ -237,6 +291,8 @@
                         <li><strong>Hébergement :</strong> Ce site est hébergé de manière sécurisée via GitHub Pages. Lors de votre connexion, votre adresse IP est temporairement traitée par leurs serveurs pour des raisons de sécurité et de routage.</li>
                         <li><strong>Flux Audio :</strong> Les radios disponibles sur notre plateforme sont issues du répertoire public Radio Browser. Lorsque vous lancez une station, votre adresse IP est visible par le serveur de cette station de radio tierce pour assurer la diffusion du flux. <strong>Important :</strong> Certaines stations de radio incluent des publicités dans leurs flux audio. Radio Sphere ne peut ni filtrer ni bloquer ces publicités car elles font partie intégrante du flux fourni par le serveur de la station.</li>
                         <li><strong>Umami Analytics :</strong> Nous utilisons Umami (cloud.umami.is) pour mesurer l'audience du site de manière anonyme. Aucun cookie n'est déposé, aucune donnée personnelle n'est collectée. Seules des statistiques agrégées et anonymes sont générées (nombre de visites, pages vues, fonctionnalités utilisées). Vous pouvez en savoir plus sur <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">la politique de confidentialité d'Umami</a>.</li>
+                        <li><strong>Statistiques Lovable :</strong> Lovable Analytics n'utilise aucun cookie, ne stocke rien sur votre appareil, ne conserve pas les adresses IP et ne permet pas de vous identifier. Lovable collecte ces données pour nous. <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">La politique de confidentialité de Lovable</a> explique comment elle les traite. Elle enregistre les pages visitées, votre provenance, votre pays, votre navigateur, votre système d'exploitation et votre type d'appareil, la durée de vos visites, la vitesse de chargement des pages, les erreurs et les clics. Les données détaillées sont conservées 90 jours et les résumés quotidiens pendant un an. Nous enregistrons les clics et autres actions pour chaque visiteur, sauf si votre navigateur envoie un signal Global Privacy Control. Nous comptabilisons des statistiques de visite de base pour chaque visiteur : pages visitées, temps passé sur la page, vitesse de chargement et erreurs. Cela n'utilise aucun cookie et ne vous identifie pas.</li>
+                        <li><strong>Cookie d'hébergement :</strong> Notre hébergeur dépose un cookie strictement nécessaire. Il garantit que chaque page que vous chargez provient de la même version du site. Il ne contient aucune information vous concernant et expire dans un délai de 7 jours.</li>
                     </ul>
 
                     <h3>3. Droits des utilisateurs (RGPD)</h3>
@@ -248,7 +304,7 @@
                     <h3>5. Contact</h3>
                     <p>Pour toute question relative à cette politique ou au fonctionnement du site, vous pouvez nous contacter :</p>
                     <footer>
-                        Développé par Franck H. Malherbe<br>
+                        Développé par <a href="https://play.google.com/store/apps/dev?id=7736924092420981832" target="_blank" rel="noopener noreferrer">FHM Studio</a> <span class="developer-name">(Franck H. Malherbe)</span><br>
                         Email : <a href="mailto:info@radiosphere.be">info@radiosphere.be</a><br>
                         <a href="https://radiosphere.be">radiosphere.be</a><br>
                         Liège, Belgique
@@ -259,7 +315,7 @@
             <div id="en" class="lang-section">
                 <div class="policy">
                     <h2>Web Privacy Policy</h2>
-                    <span class="date">Last updated: March 15, 2026</span>
+                    <span class="date">Last updated: December 28, 2026</span>
 
                     <p>Welcome to <strong>radiosphere.be</strong>. This policy outlines our data practices in accordance with the European General Data Protection Regulation (GDPR).</p>
 
@@ -275,6 +331,8 @@
                         <li><strong>Hosting:</strong> This website is securely hosted via GitHub Pages. When you connect, your IP address is temporarily processed by their servers for security and routing purposes.</li>
                         <li><strong>Audio Streams:</strong> The radio stations available on our platform are sourced from the public Radio Browser directory. When you play a station, your IP address is visible to that third-party radio server to facilitate the audio stream. <strong>Important:</strong> Some radio stations include advertisements in their audio streams. Radio Sphere cannot filter or block these ads as they are an integral part of the stream provided by the station's server.</li>
                         <li><strong>Umami Analytics:</strong> We use Umami (cloud.umami.is) to measure website traffic anonymously. No cookies are used, no personal data is collected. Only aggregated and anonymous statistics are generated (visit count, page views, features used). Learn more about <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">Umami's privacy policy</a>.</li>
+                        <li><strong>Lovable analytics:</strong> Lovable's analytics uses no cookies, stores nothing on your device, doesn't keep IP addresses and doesn't identify you. Lovable collects this data for us. <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">Lovable's privacy policy</a> explains how it handles it. It records the pages visited, where visitors came from, their country, browser, operating system and device type, how long they stay, how fast pages load, errors and clicks. Detailed data is kept for 90 days and daily summaries for a year. We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn't identify you.</li>
+                        <li><strong>Hosting cookie:</strong> Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</li>
                     </ul>
 
                     <h3>3. User Rights (GDPR)</h3>
@@ -286,7 +344,7 @@
                     <h3>5. Contact</h3>
                     <p>For any questions regarding this privacy policy or the website, please contact us:</p>
                     <footer>
-                        Developed by Franck H. Malherbe<br>
+                        Developed by <a href="https://play.google.com/store/apps/dev?id=7736924092420981832" target="_blank" rel="noopener noreferrer">FHM Studio</a> <span class="developer-name">(Franck H. Malherbe)</span><br>
                         Email: <a href="mailto:info@radiosphere.be">info@radiosphere.be</a><br>
                         <a href="https://radiosphere.be">radiosphere.be</a><br>
                         Liège, Belgium
@@ -297,7 +355,7 @@
             <div id="es" class="lang-section">
                 <div class="policy">
                     <h2>Política de Privacidad Web</h2>
-                    <span class="date">Última actualización: 15 de marzo de 2026</span>
+                    <span class="date">Última actualización: 28 de diciembre de 2026</span>
 
                     <p>Bienvenido a <strong>radiosphere.be</strong>. Esta política detalla nuestras prácticas de datos de acuerdo con el Reglamento General de Protección de Datos (RGPD) europeo.</p>
 
@@ -313,6 +371,8 @@
                         <li><strong>Alojamiento:</strong> Este sitio web está alojado de forma segura en GitHub Pages. Al conectarse, su dirección IP es procesada temporalmente por sus servidores por razones de seguridad y enrutamiento.</li>
                         <li><strong>Transmisiones de Audio:</strong> Las emisoras de radio disponibles provienen del directorio público Radio Browser. Al reproducir una emisora, el servidor de dicha radio puede ver su dirección IP para enviar el flujo de audio. <strong>Importante:</strong> Algunas emisoras de radio incluyen publicidad en sus transmisiones de audio. Radio Sphere no puede filtrar ni bloquear estos anuncios ya que son parte integral del flujo proporcionado por el servidor de la emisora.</li>
                         <li><strong>Umami Analytics:</strong> Utilizamos Umami (cloud.umami.is) para medir el tráfico del sitio de forma anónima. No se utilizan cookies, no se recopilan datos personales. Solo se generan estadísticas agregadas y anónimas (número de visitas, páginas vistas, funciones utilizadas). Más información sobre <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">la política de privacidad de Umami</a>.</li>
+                        <li><strong>Estadísticas de Lovable:</strong> Lovable Analytics no utiliza cookies, no almacena nada en su dispositivo, no conserva direcciones IP y no le identifica. Lovable recopila estos datos para nosotros. <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">La política de privacidad de Lovable</a> explica cómo los trata. Registra las páginas visitadas, la procedencia de los visitantes, su país, navegador, sistema operativo y tipo de dispositivo, la duración de las visitas, la velocidad de carga, los errores y los clics. Los datos detallados se conservan 90 días y los resúmenes diarios durante un año. Registramos los clics y otras acciones de cada visitante, salvo que su navegador envíe una señal Global Privacy Control. Contabilizamos estadísticas básicas de visita para cada visitante: páginas visitadas, tiempo en la página, velocidad de carga y errores. Esto no utiliza cookies ni le identifica.</li>
+                        <li><strong>Cookie de alojamiento:</strong> Nuestro proveedor de alojamiento instala una cookie estrictamente necesaria. Garantiza que cada página que carga proceda de la misma versión del sitio. No contiene información sobre usted y caduca en un plazo de 7 días.</li>
                     </ul>
 
                     <h3>3. Derechos de los Usuarios (RGPD)</h3>
@@ -324,7 +384,7 @@
                     <h3>5. Contacto</h3>
                     <p>Para cualquier pregunta sobre esta política de privacidad, contáctenos:</p>
                     <footer>
-                        Desarrollado por Franck H. Malherbe<br>
+                        Desarrollado por <a href="https://play.google.com/store/apps/dev?id=7736924092420981832" target="_blank" rel="noopener noreferrer">FHM Studio</a> <span class="developer-name">(Franck H. Malherbe)</span><br>
                         Email: <a href="mailto:info@radiosphere.be">info@radiosphere.be</a><br>
                         <a href="https://radiosphere.be">radiosphere.be</a><br>
                         Lieja, Bélgica
@@ -335,7 +395,7 @@
             <div id="de" class="lang-section">
                 <div class="policy">
                     <h2>Web-Datenschutzrichtlinie</h2>
-                    <span class="date">Letzte Aktualisierung: 15. März 2026</span>
+                    <span class="date">Letzte Aktualisierung: 28. Dezember 2026</span>
 
                     <p>Willkommen auf <strong>radiosphere.be</strong>. Diese Richtlinie beschreibt unsere Datenpraktiken in Übereinstimmung mit der europäischen Datenschutz-Grundverordnung (DSGVO).</p>
 
@@ -351,6 +411,8 @@
                         <li><strong>Hosting:</strong> Diese Website wird sicher über GitHub Pages gehostet. Wenn Sie sich verbinden, wird Ihre IP-Adresse aus Sicherheits- und Routinggründen vorübergehend von deren Servern verarbeitet.</li>
                         <li><strong>Audio-Streams:</strong> Die auf unserer Plattform verfügbaren Radiosender stammen aus dem öffentlichen Radio Browser-Verzeichnis. Wenn Sie einen Sender abspielen, ist Ihre IP-Adresse für diesen Drittanbieter-Radioserver sichtbar, um den Audio-Stream bereitzustellen. <strong>Wichtig:</strong> Einige Radiosender schließen Werbung in ihre Audio-Streams ein. Radio Sphere kann diese Werbung nicht filtern oder blockieren, da sie ein integraler Bestandteil des vom Server des Senders bereitgestellten Streams sind.</li>
                         <li><strong>Umami Analytics:</strong> Wir verwenden Umami (cloud.umami.is), um den Website-Traffic anonym zu messen. Es werden keine Cookies verwendet, keine personenbezogenen Daten gesammelt. Es werden nur aggregierte und anonyme Statistiken generiert (Anzahl der Besuche, Seitenaufrufe, verwendete Funktionen). Erfahren Sie mehr über <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">Umamis Datenschutzrichtlinie</a>.</li>
+                        <li><strong>Lovable-Statistiken:</strong> Lovable Analytics verwendet keine Cookies, speichert nichts auf Ihrem Gerät, behält keine IP-Adressen und identifiziert Sie nicht. Lovable erhebt diese Daten für uns. <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">Lovables Datenschutzrichtlinie</a> erklärt, wie sie verarbeitet werden. Erfasst werden besuchte Seiten, Herkunft der Besucher, Land, Browser, Betriebssystem und Gerätetyp, Verweildauer, Ladegeschwindigkeit, Fehler und Klicks. Detaillierte Daten werden 90 Tage und tägliche Zusammenfassungen ein Jahr lang aufbewahrt. Wir erfassen Klicks und andere Aktionen für jeden Besucher, es sei denn, Ihr Browser sendet ein Global-Privacy-Control-Signal. Wir zählen grundlegende Besuchsstatistiken für jeden Besucher: besuchte Seiten, Zeit auf der Seite, Ladegeschwindigkeit und Fehler. Dabei werden keine Cookies verwendet und Sie werden nicht identifiziert.</li>
+                        <li><strong>Hosting-Cookie:</strong> Unser Hosting-Anbieter setzt ein unbedingt erforderliches Cookie. Es stellt sicher, dass jede von Ihnen geladene Seite aus derselben Version der Website stammt. Es enthält keine Informationen über Sie und läuft innerhalb von 7 Tagen ab.</li>
                     </ul>
 
                     <h3>3. Benutzerrechte (DSGVO)</h3>
@@ -362,7 +424,7 @@
                     <h3>5. Kontakt</h3>
                     <p>Bei Fragen zu dieser Datenschutzrichtlinie kontaktieren Sie uns bitte:</p>
                     <footer>
-                        Entwickelt von Franck H. Malherbe<br>
+                        Entwickelt von <a href="https://play.google.com/store/apps/dev?id=7736924092420981832" target="_blank" rel="noopener noreferrer">FHM Studio</a> <span class="developer-name">(Franck H. Malherbe)</span><br>
                         Email: <a href="mailto:info@radiosphere.be">info@radiosphere.be</a><br>
                         <a href="https://radiosphere.be">radiosphere.be</a><br>
                         Lüttich, Belgien
@@ -373,7 +435,7 @@
             <div id="ja" class="lang-section">
                 <div class="policy">
                     <h2>ウェブプライバシーポリシー</h2>
-                    <span class="date">最終更新日：2026年3月15日</span>
+                    <span class="date">最終更新日：2026年12月28日</span>
 
                     <p><strong>radiosphere.be</strong>へようこそ。本ポリシーは、欧州の一般データ保護規則（GDPR）に従ったデータの取り扱いについて説明します。</p>
 
@@ -389,6 +451,8 @@
                         <li><strong>ホスティング：</strong>このウェブサイトはGitHub Pagesを介して安全にホストされています。接続時、セキュリティとルーティングの目的でIPアドレスがサーバーで一時的に処理されます。</li>
                         <li><strong>オーディオストリーム：</strong>当プラットフォームで利用可能なラジオ局は、公開されているRadio Browserディレクトリから取得しています。放送を再生すると、オーディオストリームを配信するために、サードパーティのラジオサーバーにIPアドレスが表示されます。<strong>重要：</strong>一部のラジオ局はオーディオストリームに広告を含めています。Radio Sphereは、これらの広告をフィルタリングまたはブロックすることはできません。なぜなら、それらは局のサーバーが提供するストリームの不可欠な部分だからです。</li>
                         <li><strong>Umami Analytics：</strong>Umami (cloud.umami.is) を使用して、ウェブサイトのトラフィックを匿名で測定しています。Cookieは使用されず、個人データも収集されません。訪問数、ページビュー、使用された機能などの集計された匿名統計のみが生成されます。詳細は<a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">Umamiのプライバシーポリシー</a>をご覧ください。</li>
+                        <li><strong>Lovableの解析：</strong>Lovable AnalyticsはCookieを使用せず、お使いのデバイスに何も保存せず、IPアドレスを保持せず、訪問者を特定しません。Lovableは当社のためにこれらのデータを収集します。<a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent-start); text-decoration: underline;">Lovableのプライバシーポリシー</a>に取り扱い方法が記載されています。訪問ページ、参照元、国、ブラウザ、OS、デバイスの種類、滞在時間、ページの読み込み速度、エラー、クリックを記録します。詳細データは90日間、日別の集計は1年間保持されます。ブラウザがGlobal Privacy Control信号を送信しない限り、すべての訪問者のクリックやその他の操作を記録します。すべての訪問者について、訪問ページ、ページ滞在時間、読み込み速度、エラーという基本的な訪問統計を集計します。これにはCookieを使用せず、訪問者を特定しません。</li>
+                        <li><strong>ホスティングCookie：</strong>ホスティング事業者は、厳密に必要なCookieを1つ設定します。読み込む各ページが同じバージョンのサイトから配信されるようにするためのもので、訪問者に関する情報は含まれず、7日以内に失効します。</li>
                     </ul>
 
                     <h3>3. ユーザーの権利（GDPR）</h3>
@@ -400,13 +464,28 @@
                     <h3>5. お問い合わせ</h3>
                     <p>本プライバシーポリシーに関するご質問は、以下までお問い合わせください：</p>
                     <footer>
-                        開発者：Franck H. Malherbe<br>
+                        開発者：<a href="https://play.google.com/store/apps/dev?id=7736924092420981832" target="_blank" rel="noopener noreferrer">FHM Studio</a> <span class="developer-name">(Franck H. Malherbe)</span><br>
                         Email: <a href="mailto:info@radiosphere.be">info@radiosphere.be</a><br>
                         <a href="https://radiosphere.be">radiosphere.be</a><br>
                         リエージュ、ベルギー
                     </footer>
                 </div>
             </div>
+
+            <nav class="social-links" aria-label="Réseaux sociaux / Social media">
+                <a href="https://www.facebook.com/profile.php?id=61575475057830" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                </a>
+                <a href="https://www.instagram.com/radiosphere.be/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                </a>
+                <a href="https://bsky.app/profile/radiospherebe.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Bluesky" title="Bluesky">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.785 2.627 3.673 3.563 6.691 3.21-4.476.726-8.056 2.525-4.174 7.07C6.72 24.438 10.16 21.086 12 18c1.84 3.086 5.147 6.376 8.859 2.527 3.882-4.545.302-6.344-4.174-7.07 3.018.353 5.906-.583 6.691-3.21.246-.828.624-5.789.624-6.479 0-.688-.139-1.86-.902-2.203-.659-.3-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8z"/></svg>
+                </a>
+                <a href="https://www.tiktok.com/@radiosphere.be" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.65a8.16 8.16 0 0 0 4.77 1.52V6.73a4.85 4.85 0 0 1-1.84-.04Z"/></svg>
+                </a>
+            </nav>
         </div>
     </div>
 

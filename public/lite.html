@@ -161,6 +161,15 @@
     .foot{margin:22px 0 0;font-size:11.5px;color:#6f6f6f;text-align:center;line-height:1.6}
     .foot button,.foot a{color:#a78bfa;text-decoration:underline;text-underline-offset:2px}
 
+    .ctry{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin:0 2px;padding:4px 8px;border-radius:999px;background:#1c1c1c;border:1px solid var(--border);color:#cfcfcf!important;text-decoration:none!important}
+    .ctry img,.ctry-opt img{width:20px;height:15px;border-radius:3px;object-fit:cover;flex:0 0 auto}
+    .ctry svg.i{width:13px;height:13px}
+    .ctry-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
+    .ctry-opt{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 12px;border-radius:12px;background:#222;border:1px solid #333;font-size:13.5px;font-weight:600;text-align:left}
+    .ctry-opt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ctry-opt svg.i{width:20px;height:20px;color:#9db4ff}
+    .ctry-opt.on{border-color:#a78bfa;background:#241d3d}
+
     /* Mini player */
     .mini{position:fixed;left:0;right:0;bottom:var(--nav-h);z-index:30;background:rgba(36,36,36,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);cursor:pointer}
     .mini-in{max-width:520px;margin:0 auto;height:var(--mini-h);padding:0 14px;display:flex;align-items:center;gap:11px}
@@ -437,15 +446,63 @@
       ]
     };
 
-    // Detect user language → pick station set (fallback: en, then int).
-    // Language: the phone's, or ?lang=xx to check a translation. Stations follow the base language.
+    // The owner's favourite stations: shown at the end of the popular row, whatever the country.
+    var FAVS = [
+      { n: "Radio of Magic",     cat: "Pop", g: "Mouse & Music", u: "https://listen.radioking.com/radio/418372/stream/471466" },
+      { n: "Radio Disney Paris", cat: "Pop", g: "Mouse & Music", u: "https://stream.zeno.fm/ks5wfxkubv8uv" },
+      { n: "DMagicWorld!",       cat: "Pop", g: "Mouse & Music", u: "https://jenny.torontocast.com:9014/stream" }
+    ];
+    // Countries of the switch: c = flag, l = language of the texts, set = station list,
+    // first = where that country starts in a list shared with a neighbour (its stations then come first).
+    var COUNTRIES = [
+      { c: "fr", n: "France", l: "fr", set: "fr" },
+      { c: "be", n: "Belgique", l: "fr", set: "fr", first: "La Première (RTBF)" },
+      { c: "gb", n: "United Kingdom", l: "en", set: "en" },
+      { c: "us", n: "United States", l: "en", set: "en", first: "NPR Program Stream" },
+      { c: "es", n: "España", l: "es", set: "es" },
+      { c: "de", n: "Deutschland", l: "de", set: "de" },
+      { c: "it", n: "Italia", l: "it", set: "it" },
+      { c: "pt", n: "Portugal", l: "pt", set: "pt" },
+      { c: "br", n: "Brasil", l: "pt-BR", set: "pt", first: "Mix FM São Paulo" },
+      { c: "nl", n: "Nederland", l: "nl", set: "nl" },
+      { c: "int", n: "World", l: "", set: "int" }
+    ];
+    function countryOf(code) {
+      for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i].c === code) return COUNTRIES[i];
+      return null;
+    }
+    function stationsOf(country) {
+      var all = stationsByLanguage[country.set] || stationsByLanguage["int"], at = 0;
+      if (country.first) for (var i = 0; i < all.length; i++) if (all[i].n === country.first) { at = i; break; }
+      return all.slice(at).concat(all.slice(0, at));
+    }
+
+    // Language: the phone's, or ?lang=xx to check a translation.
     var navLang = String(navigator.language || navigator.userLanguage || "en");
     try { var forced = /[?&]lang=([A-Za-z-]{2,7})/.exec(location.search); if (forced) navLang = forced[1]; } catch (e) {}
     var userLang = (navLang.split("-")[0] || "en").toLowerCase();
     var textLang = userLang;
     if (userLang === "pt" && /^pt-br/i.test(navLang)) textLang = "pt-BR";
     if (userLang === "zh" && /^zh-(tw|hk|mo|hant)/i.test(navLang)) textLang = "zh-TW";
-    var STATIONS = stationsByLanguage[userLang] || stationsByLanguage["en"] || stationsByLanguage["int"];
+    var deviceLang = textLang;
+
+    // Country: the one picked in this visit, ?country=xx, else the phone's region, else its language.
+    function guessCountry() {
+      var region = (navLang.split("-")[1] || "").toLowerCase();
+      var byRegion = countryOf(region);
+      if (byRegion && byRegion.c !== "int" && byRegion.l.split("-")[0] === userLang) return byRegion;
+      var byLang = { fr: "fr", en: "gb", es: "es", de: "de", it: "it", pt: "pt", nl: "nl" }[userLang];
+      return countryOf(byLang || "int");
+    }
+    var country = null;
+    try {
+      var asked = /[?&]country=([a-z]{2,3})/i.exec(location.search);
+      country = countryOf(asked ? asked[1].toLowerCase() : "") || countryOf(sessionStorage.getItem("rs_lite2_country") || "");
+      if (country && country.l) textLang = country.l;
+    } catch (e) {}
+    if (!country) country = guessCountry();
+    var BASE = stationsOf(country);
+    var STATIONS = BASE.concat(FAVS);
 
     // ── Texts: the 21 languages of the full site; anything else falls back to English ──
     var TEXTS = {
@@ -814,7 +871,7 @@
         "<span><small>" + esc(T.storeSmall) + "</small><b>Google Play</b></span></a>";
     }
     // Official station logos saved with the page (name → file in /lite2-logos); the others show the Radio Sphere artwork.
-    var LOGOS = {"100% NL":"100-nl","1LIVE (WDR)":"1live-wdr","89 FM A Rádio Rock":"89-fm-a-radio-rock","Absolute Radio":"absolute-radio","Antena 1 (RTP)":"antena-1-rtp","Antena 1 Brasil":"antena-1-brasil","Antena 3 (RTP)":"antena-3-rtp","Antenne Bayern":"antenne-bayern","BBC Radio 1":"bbc-radio-1","BBC Radio 2":"bbc-radio-2","BBC Radio 4":"bbc-radio-4","BBC Radio 6 Music":"bbc-radio-6-music","BBC World Service":"bbc-world-service","Band FM":"band-fm","Bayern 3":"bayern-3","Bel RTL":"bel-rtl","COPE":"cope","Cadena 100":"cadena-100","Cadena Dial":"cadena-dial","Cadena SER":"cadena-ser","Capital FM UK":"capital-fm-uk","Classic 21 (RTBF)":"classic-21-rtbf","Classic FM":"classic-fm","Deutschlandfunk":"deutschlandfunk","Deutschlandfunk Kultur":"deutschlandfunk-kultur","Deutschlandfunk Nova":"deutschlandfunk-nova","FIP":"fip","France Culture":"france-culture","France Info":"france-info","France Inter":"france-inter","France Musique":"france-musique","Fun Radio":"fun-radio","Heart UK":"heart-uk","Hit Radio FFH":"hit-radio-ffh","Ibiza Global Radio":"ibiza-global-radio","Joe NL":"joe-nl","Jovem Pan FM":"jovem-pan-fm","KEXP Seattle":"kexp-seattle","Kiss FM España":"kiss-fm-espana","Kiss UK":"kiss-uk","Klassik Radio":"klassik-radio","Los 40 Classic":"los-40-classic","Los 40 Dance":"los-40-dance","Los 40 Principales":"los-40-principales","Magic Radio":"magic-radio","Mouv'":"mouv","Máxima FM":"maxima-fm","NPO 3FM":"npo-3fm","NPO Radio 1":"npo-radio-1","NPO Radio 2":"npo-radio-2","NPO Radio 4":"npo-radio-4","NPO Radio 5":"npo-radio-5","NPR Program Stream":"npr-program-stream","NRJ":"nrj","Nostalgie":"nostalgie","Planet Rock":"planet-rock","Pure (RTBF)":"pure-rtbf","Qmusic NL":"qmusic-nl","RFM":"rfm","RTL":"rtl","RTL 102.5":"rtl-102-5","RTL2":"rtl2","Radio 105":"radio-105","Radio 24":"radio-24","Radio 538":"radio-538","Radio Hamburg":"radio-hamburg","Radio Italia":"radio-italia","Radio Marca":"radio-marca","Radio Monte Carlo":"radio-monte-carlo","Radio Paradise":"radio-paradise","Radio Paradise Global":"radio-paradise-global","Radio Paradise Mellow":"radio-paradise-mellow","Radio Veronica":"radio-veronica","Rai Isoradio":"rai-isoradio","Rai Radio 1":"rai-radio-1","Rai Radio 2":"rai-radio-2","Rai Radio 3":"rai-radio-3","Rock Antenne":"rock-antenne","Rock FM":"rock-fm","Rádio Comercial":"radio-comercial","SLAM!":"slam","SWR3":"swr3","Sky Radio":"sky-radio","Smooth Radio":"smooth-radio","SomaFM Beat Blender":"somafm-beat-blender","SomaFM Groove Salad":"somafm-groove-salad","SomaFM Indie Pop":"somafm-indie-pop","SomaFM Metal Detector":"somafm-metal-detector","TSF Jazz":"tsf-jazz","Venice Classic Radio":"venice-classic-radio","Virgin Radio Italy":"virgin-radio-italy","WDR 2":"wdr-2","WDR 4":"wdr-4","WWOZ New Orleans":"wwoz-new-orleans","bigFM":"bigfm","m2o":"m2o","Capital FM":"capital-fm-uk","Chérie FM":"cherie-fm","Rire & Chansons":"rire-chansons","M80 Radio":"m80","M80 Portugal":"m80","Mega Hits":"mega-hits","Mix FM São Paulo":"mix-fm","Musiq3 (RTBF)":"musiq3"};
+    var LOGOS = {"100% NL":"100-nl","1LIVE (WDR)":"1live-wdr","89 FM A Rádio Rock":"89-fm-a-radio-rock","Absolute Radio":"absolute-radio","Antena 1 (RTP)":"antena-1-rtp","Antena 1 Brasil":"antena-1-brasil","Antena 3 (RTP)":"antena-3-rtp","Antenne Bayern":"antenne-bayern","BBC Radio 1":"bbc-radio-1","BBC Radio 2":"bbc-radio-2","BBC Radio 4":"bbc-radio-4","BBC Radio 6 Music":"bbc-radio-6-music","BBC World Service":"bbc-world-service","Band FM":"band-fm","Bayern 3":"bayern-3","Bel RTL":"bel-rtl","COPE":"cope","Cadena 100":"cadena-100","Cadena Dial":"cadena-dial","Cadena SER":"cadena-ser","Capital FM UK":"capital-fm-uk","Classic 21 (RTBF)":"classic-21-rtbf","Classic FM":"classic-fm","Deutschlandfunk":"deutschlandfunk","Deutschlandfunk Kultur":"deutschlandfunk-kultur","Deutschlandfunk Nova":"deutschlandfunk-nova","FIP":"fip","France Culture":"france-culture","France Info":"france-info","France Inter":"france-inter","France Musique":"france-musique","Fun Radio":"fun-radio","Heart UK":"heart-uk","Hit Radio FFH":"hit-radio-ffh","Ibiza Global Radio":"ibiza-global-radio","Joe NL":"joe-nl","Jovem Pan FM":"jovem-pan-fm","KEXP Seattle":"kexp-seattle","Kiss FM España":"kiss-fm-espana","Kiss UK":"kiss-uk","Klassik Radio":"klassik-radio","Los 40 Classic":"los-40-classic","Los 40 Dance":"los-40-dance","Los 40 Principales":"los-40-principales","Magic Radio":"magic-radio","Mouv'":"mouv","Máxima FM":"maxima-fm","NPO 3FM":"npo-3fm","NPO Radio 1":"npo-radio-1","NPO Radio 2":"npo-radio-2","NPO Radio 4":"npo-radio-4","NPO Radio 5":"npo-radio-5","NPR Program Stream":"npr-program-stream","NRJ":"nrj","Nostalgie":"nostalgie","Planet Rock":"planet-rock","Pure (RTBF)":"pure-rtbf","Qmusic NL":"qmusic-nl","RFM":"rfm","RTL":"rtl","RTL 102.5":"rtl-102-5","RTL2":"rtl2","Radio 105":"radio-105","Radio 24":"radio-24","Radio 538":"radio-538","Radio Hamburg":"radio-hamburg","Radio Italia":"radio-italia","Radio Marca":"radio-marca","Radio Monte Carlo":"radio-monte-carlo","Radio Paradise":"radio-paradise","Radio Paradise Global":"radio-paradise-global","Radio Paradise Mellow":"radio-paradise-mellow","Radio Veronica":"radio-veronica","Rai Isoradio":"rai-isoradio","Rai Radio 1":"rai-radio-1","Rai Radio 2":"rai-radio-2","Rai Radio 3":"rai-radio-3","Rock Antenne":"rock-antenne","Rock FM":"rock-fm","Rádio Comercial":"radio-comercial","SLAM!":"slam","SWR3":"swr3","Sky Radio":"sky-radio","Smooth Radio":"smooth-radio","SomaFM Beat Blender":"somafm-beat-blender","SomaFM Groove Salad":"somafm-groove-salad","SomaFM Indie Pop":"somafm-indie-pop","SomaFM Metal Detector":"somafm-metal-detector","TSF Jazz":"tsf-jazz","Venice Classic Radio":"venice-classic-radio","Virgin Radio Italy":"virgin-radio-italy","WDR 2":"wdr-2","WDR 4":"wdr-4","WWOZ New Orleans":"wwoz-new-orleans","bigFM":"bigfm","m2o":"m2o","Capital FM":"capital-fm-uk","Chérie FM":"cherie-fm","Rire & Chansons":"rire-chansons","M80 Radio":"m80","M80 Portugal":"m80","Mega Hits":"mega-hits","Mix FM São Paulo":"mix-fm","Musiq3 (RTBF)":"musiq3","Radio of Magic":"radio-of-magic","Radio Disney Paris":"radio-disney-paris","DMagicWorld!":"dmagicworld"};
     var SPHERE = "/station-sphere.webp";
     function logoOf(s) { return s.logo || (LOGOS[s.n] ? "/lite2-logos/" + LOGOS[s.n] + ".webp" : ""); }
     // Remote logos: secure links only, never the hosts known for certificate alerts.
@@ -876,8 +933,12 @@
         '<div class="install-cta">' + storeBtn("hero") + '<span class="free">' + esc(T.free) + "</span></div></div>";
 
       h += '<div class="sec"><h2 class="grad-text">' + esc(T.top) + '</h2><p class="sec-note">' + esc(T.topNote) + '</p><div class="row-wrap"><div class="row" id="row-top">';
-      for (var i = 0; i < STATIONS.length && i < 12; i++) {
-        var s = STATIONS[i];
+      // The country's 12 most popular, then the favourites that close every row.
+      var top = [];
+      for (var t = 0; t < BASE.length && t < 12; t++) top.push(t);
+      for (var v = 0; v < FAVS.length; v++) top.push(BASE.length + v);
+      for (var ti = 0; ti < top.length; ti++) {
+        var i = top[ti], s = STATIONS[i];
         h += '<div class="tile' + (current === s ? " on" : "") + '" data-act="play" data-i="' + i + '" role="button" tabindex="0">' +
           art(s, '<span class="heart" data-act="feat" data-f="favorites">' + ico("heart", "") + "</span>") +
           '<div class="tile-name">' + esc(s.n) + '</div><div class="tile-sub">' + esc(s.g) + "</div></div>";
@@ -906,7 +967,8 @@
       h += "</div></div>";
 
       h += '<p class="foot">' + esc(T.footer) + '<br/><button type="button" data-act="fullsite">' + esc(T.fullT) + "</button> · " +
-        '<a href="/privacy-policy.html" target="_blank" rel="noopener">' + esc(T.privacy) + "</a></p>";
+        '<a href="/privacy-policy.html" target="_blank" rel="noopener">' + esc(T.privacy) + "</a> " +
+        '<button type="button" class="ctry" data-act="country" data-testid="country-switch" aria-label="' + esc(country.n) + '">' + flag(country) + ico("down") + "</button></p>";
       $("v-home").innerHTML = h;
       $("row-top").scrollLeft = keep;
       $("row-top").addEventListener("scroll", rowArrows);
@@ -1129,6 +1191,43 @@
         storeBtn(f, true) + '<button type="button" class="later" data-act="close-sheet-btn">' + esc(T.later) + "</button>");
       track("lite2-feature", { feature: f });
     }
+    // ── Country switch: that country's popular stations, in its language ──
+    function flag(c) {
+      return c.c === "int" ? ico("globe") : '<img src="/lite2-flags/' + c.c + '.webp" alt="" width="20" height="15" decoding="async" />';
+    }
+    function countrySheet() {
+      var h = '<div class="sheet-ico">' + ico("globe", "") + '</div><div class="ctry-grid">';
+      for (var i = 0; i < COUNTRIES.length; i++) {
+        var c = COUNTRIES[i];
+        h += '<button type="button" class="ctry-opt' + (c === country ? " on" : "") + '" data-act="set-country" data-c="' + c.c + '">' + flag(c) + "<span>" + esc(c.n) + "</span></button>";
+      }
+      openSheet(h + '</div><button type="button" class="later" data-act="close-sheet-btn">' + esc(T.later) + "</button>");
+    }
+    function applyLang() {
+      T = TEXTS[textLang] || TEXTS.en;
+      try {
+        document.documentElement.setAttribute("lang", TEXTS[textLang] ? textLang : "en");
+        if (textLang === "ar") document.documentElement.setAttribute("dir", "rtl"); else document.documentElement.removeAttribute("dir");
+      } catch (e) {}
+      $("top-get").href = storeUrl("header");
+      $("top-get").innerHTML = GPLAY + esc(T.get);
+    }
+    function setCountry(code) {
+      var next = countryOf(code);
+      closeSheet();
+      if (!next || next === country) return;
+      country = next;
+      ssSet("rs_lite2_country", next.c);
+      textLang = next.l || deviceLang; // "World" gives the phone's language back
+      BASE = stationsOf(next);
+      STATIONS = BASE.concat(FAVS);
+      cat = "All"; query = ""; remote = { q: "", list: [] };
+      applyLang();
+      var r = $("row-top");
+      if (r) r.scrollLeft = 0;
+      renderHome(); renderSearch(); renderLibrary(); renderSettings(); renderNav(); renderPlayer();
+      track("lite2-country", { country: next.c });
+    }
     function fullSiteSheet() {
       openSheet('<div class="sheet-ico">' + ico("ext", "") + "</div><h3>" + esc(T.extT) + "</h3><p>" + esc(T.extD) + "</p>" +
         "<ol><li>" + T.ext1 + "</li><li>" + T.ext2 + "</li></ol>" +
@@ -1212,6 +1311,8 @@
       else if (act === "close-sheet-btn") closeSheet();
       else if (act === "close-nudge") $("nudge").className = "nudge";
       else if (act === "fullsite") fullSiteSheet();
+      else if (act === "country") countrySheet();
+      else if (act === "set-country") setCountry(el.getAttribute("data-c"));
       else if (act === "open-ext") openExternal();
       else if (act === "copy") copyLink();
     });
@@ -1221,10 +1322,7 @@
     });
 
     // ── Start ──
-    try { document.documentElement.setAttribute("lang", TEXTS[textLang] ? textLang : "en");
-      if (textLang === "ar") document.documentElement.setAttribute("dir", "rtl"); } catch (e) {}
-    $("top-get").href = storeUrl("header");
-    $("top-get").innerHTML = GPLAY + esc(T.get);
+    applyLang();
     renderHome(); renderSearch(); renderLibrary(); renderSettings(); renderNav();
     setTimeout(function () { track("lite2-view"); }, 300);
 

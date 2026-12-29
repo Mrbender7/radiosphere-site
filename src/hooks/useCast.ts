@@ -36,13 +36,13 @@ interface CastPluginInterface {
 }
 
 let CastPluginInstance: CastPluginInterface | null = null;
-let CastPluginPromise: Promise<CastPluginInterface | null> | null = null;
-async function getCastPlugin(): Promise<CastPluginInterface | null> {
-  if (CastPluginInstance) return CastPluginInstance;
+let CastPluginPromise: Promise<{ plugin: CastPluginInterface } | null> | null = null;
+async function getCastPlugin(): Promise<{ plugin: CastPluginInterface } | null> {
+  if (CastPluginInstance) return { plugin: CastPluginInstance };
   if (!CastPluginPromise) {
-    CastPluginPromise = loadCapacitorPlugin<CastPluginInterface>("CastPlugin").then((p) => {
-      CastPluginInstance = p;
-      return p;
+    CastPluginPromise = loadCapacitorPlugin<CastPluginInterface>("CastPlugin").then((wrapped) => {
+      if (wrapped) CastPluginInstance = wrapped.plugin;
+      return wrapped;
     });
   }
   return CastPluginPromise;
@@ -88,7 +88,7 @@ export function useCast() {
 
       const initNativeCast = async () => {
         try {
-          const plugin = await getCastPlugin();
+          const plugin = (await getCastPlugin())?.plugin ?? null;
           if (!plugin) {
             console.warn("[RadioSphere][Cast] CastPlugin unavailable on this platform");
             setCastInitState("unavailable");
@@ -265,7 +265,7 @@ export function useCast() {
 
   const startCast = useCallback(async () => {
     if (isNative) {
-      const plugin = await getCastPlugin();
+      const plugin = (await getCastPlugin())?.plugin ?? null;
       if (!plugin) return;
       try {
         await plugin.requestSession();
@@ -284,7 +284,7 @@ export function useCast() {
   const stopCast = useCallback(() => {
     if (isNative) {
       void (async () => {
-        const plugin = await getCastPlugin();
+        const plugin = (await getCastPlugin())?.plugin ?? null;
         if (!plugin) return;
         plugin.endSession().catch((e) =>
           console.warn("[RadioSphere][Cast] endSession error:", e)
@@ -304,7 +304,7 @@ export function useCast() {
       if (isNative) {
         console.log("[RadioSphere][Cast] loadMedia (native):", station.name, "URL:", station.streamUrl);
         void (async () => {
-          const plugin = await getCastPlugin();
+          const plugin = (await getCastPlugin())?.plugin ?? null;
           if (!plugin) return;
           plugin.loadMedia({
             streamUrl: station.streamUrl,
@@ -369,7 +369,7 @@ export function useCast() {
   const toggleCastPlayPause = useCallback(() => {
     if (isNative) {
       void (async () => {
-        const plugin = await getCastPlugin();
+        const plugin = (await getCastPlugin())?.plugin ?? null;
         if (!plugin) return;
         plugin.togglePlayPause().catch((e) =>
           console.warn("[RadioSphere][Cast] togglePlayPause error:", e)

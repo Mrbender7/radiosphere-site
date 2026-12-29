@@ -1,8 +1,33 @@
 import { RadioStation } from "@/types/radio";
+import { isNative } from "@/utils/nativeBridge";
 
 type UmamiWindow = Window & {
   umami?: { track: (name: string, data?: Record<string, unknown>) => void };
 };
+
+const IGNORED_ASSET_ERROR_SRC =
+  /^(?:chrome|moz|safari|safari-web|edge|ms-browser)-extension:\/\/|(?:connect\.facebook\.net|facebook\.com\/tr|fbcdn\.net|instagram\.com|googletagmanager\.com|google-analytics\.com|googlesyndication|doubleclick|tiktok\.com|bytedance|snapchat|pinterest|linkedin\.com|hotjar|clarity\.ms)/i;
+
+/**
+ * Skip Umami custom events on Lovable preview hosts and browser localhost so
+ * preview/dev noise does not pollute production stats. Keeps native Capacitor
+ * (which serves from localhost on Android) enabled.
+ */
+export function shouldTrackUmami(
+  hostname = typeof window !== "undefined" ? window.location.hostname : "",
+  native = isNative(),
+): boolean {
+  if (!hostname) return false;
+  const host = hostname.toLowerCase();
+  if (host.endsWith(".lovableproject.com") || host.endsWith(".lovable.app")) return false;
+  if ((host === "localhost" || host === "127.0.0.1") && !native) return false;
+  return true;
+}
+
+/** Ignore browser-extension scripts and third-party trackers in asset-load-error. */
+export function isIgnoredAssetErrorSrc(src: string): boolean {
+  return !!src && IGNORED_ASSET_ERROR_SRC.test(src);
+}
 
 /**
  * Send a Umami custom event safely.
@@ -11,6 +36,7 @@ type UmamiWindow = Window & {
  */
 export function umamiTrack(event: string, data?: Record<string, unknown>): void {
   if (typeof window === "undefined") return;
+  if (!shouldTrackUmami()) return;
   try {
     const w = window as UmamiWindow;
     w.umami?.track(event, data);

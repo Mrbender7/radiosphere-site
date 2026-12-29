@@ -7,6 +7,7 @@ import "./utils/patchHydrateRoot";
 import { ViteReactSSG } from "vite-react-ssg";
 import { routes } from "./routes";
 import { isInAppBrowser } from "./utils/inAppBrowser";
+import { isIgnoredAssetErrorSrc, umamiTrack } from "./utils/umamiTracking";
 import { createRoot as reactDomCreateRoot } from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -233,13 +234,6 @@ function envInfo(): Record<string, unknown> {
   }
 }
 
-type UmamiWin = { umami?: { track: (name: string, data?: Record<string, unknown>) => void } };
-function umamiTrack(event: string, data?: Record<string, unknown>) {
-  try {
-    (window as unknown as UmamiWin).umami?.track(event, data);
-  } catch { /* noop */ }
-}
-
 /** Track crash and report to Umami if available */
 function reportCrash(kind: "unhandledrejection" | "error", message: string, extra?: Record<string, unknown>) {
   try {
@@ -412,12 +406,9 @@ if (typeof window !== "undefined") {
     const tag = (target.tagName || "").toLowerCase();
     if (tag === "script" || tag === "link") {
       const src = (target as HTMLScriptElement).src || (target as HTMLLinkElement).href || "";
-      // Ignore third-party scripts injected by in-app browser shells
-      // (Facebook pcm.js / fbevents, Instagram, Google tag, TikTok pixel, etc.).
-      // These are not OUR assets — they fail constantly inside WebViews and
-      // would otherwise drown the real chunk-load failures we want to detect.
-      const THIRD_PARTY_NOISE = /(?:connect\.facebook\.net|facebook\.com\/tr|fbcdn\.net|instagram\.com|googletagmanager\.com|google-analytics\.com|googlesyndication|doubleclick|tiktok\.com|bytedance|snapchat|pinterest|linkedin\.com|hotjar|clarity\.ms)/i;
-      if (src && THIRD_PARTY_NOISE.test(src)) return;
+      // Ignore browser extension scripts and third-party trackers injected by
+      // in-app browser shells — they are not our assets.
+      if (isIgnoredAssetErrorSrc(src)) return;
       umamiTrack("asset-load-error", {
         tag,
         src: trunc(src, 300),

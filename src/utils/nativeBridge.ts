@@ -21,11 +21,14 @@ export function isNative(): boolean {
 }
 
 /** Dynamically register a Capacitor plugin. Returns null on the web. */
-export async function loadCapacitorPlugin<T = unknown>(name: string): Promise<T | null> {
+export async function loadCapacitorPlugin<T = unknown>(name: string): Promise<{ plugin: T } | null> {
   if (!isNative()) return null;
   try {
     const mod = await import(/* @vite-ignore */ "@capacitor/core");
-    return mod.registerPlugin<T>(name);
+    // Wrap the Proxy in a plain object so Promise resolution never probes
+    // `plugin.then`, which Capacitor's Proxy intercepts and rejects with
+    // `"<Plugin>.then()" is not implemented`.
+    return { plugin: mod.registerPlugin<T>(name) };
   } catch (e) {
     console.warn(`[RadioSphere] Failed to load Capacitor plugin "${name}":`, e);
     return null;

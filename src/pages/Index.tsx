@@ -84,11 +84,11 @@ const TAB_TO_ROUTE: Record<TabId, string> = {
 const PAGE_META: Record<string, { title: string; description: string }> = {
   home: {
     title: "RadioSphere.be — Radio gratuite sans pub | TimeBack Machine",
-    description: "Écoutez 50 000+ stations radio gratuites sans publicité. Découvrez la TimeBack Machine pour réécouter le direct. Streaming HD, Chromecast.",
+    description: "Écoutez 70 000+ stations radio gratuites sans publicité. Découvrez la TimeBack Machine pour réécouter le direct. Streaming HD, Chromecast.",
   },
   search: {
     title: "Rechercher des stations — RadioSphere.be",
-    description: "Recherchez parmi 50 000+ stations radio par genre, pays ou langue. Trouvez votre radio préférée sur RadioSphere.be.",
+    description: "Recherchez parmi 70 000+ stations radio par genre, pays ou langue. Trouvez votre radio préférée sur RadioSphere.be.",
   },
   library: {
     title: "Ma bibliothèque — RadioSphere.be",

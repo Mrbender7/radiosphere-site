@@ -62,14 +62,15 @@
     .row::-webkit-scrollbar{display:none}
     .tile{flex:0 0 auto;width:104px;padding:6px;text-align:center;cursor:pointer}
     .art{position:relative;width:88px;height:88px;margin:0 auto 6px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px;box-shadow:0 8px 20px rgba(0,0,0,.45);overflow:hidden;text-shadow:0 2px 6px rgba(0,0,0,.35)}
-    .art::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 55%);pointer-events:none}
+    .art img.logo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#17171c}
+    .art.sphere{background:radial-gradient(circle at 50% 45%,#1d1b33,#0d0d12)}
+    .art.sphere img.logo{object-fit:contain;padding:9%;background:transparent}
     .tile.on .art{box-shadow:0 0 0 2px var(--violet),0 0 22px rgba(180,82,235,.6)}
     .tile-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .tile-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .heart{position:absolute;top:5px;right:5px;z-index:2;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;color:#fff}
     .heart svg{width:13px;height:13px}
     .tile-add .art{background:transparent;border:1.5px dashed #444;box-shadow:none;color:var(--muted)}
-    .tile-add .art::after{display:none}
 
     /* Feature grid */
     .feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -105,6 +106,14 @@
     .item-sub{font-size:12px;color:var(--muted)}
     .item-heart{padding:8px;color:var(--muted)}
     .item-heart svg{width:17px;height:17px}
+    .app-head{margin:16px 4px 6px;font-size:12.5px;font-weight:700;color:#cfcfcf;display:flex;align-items:center;gap:6px}
+    .app-head svg{width:14px;height:14px;color:var(--violet)}
+    .app-note{margin:0 4px 6px;font-size:11.5px;color:var(--muted)}
+    .in-app{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:var(--grad);color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+    .in-app svg{width:11px;height:11px}
+    .app-wait{padding:12px 8px;font-size:12.5px;color:var(--muted);text-align:center}
+    .sheet-art{width:96px;margin:0 auto 12px}
+    .sheet-art .art{width:96px;height:96px;margin:0;border-radius:18px}
     .more{margin-top:14px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--border);text-align:center}
     .more.strong{border-color:rgba(180,82,235,.6);background:linear-gradient(135deg,rgba(61,123,245,.16),rgba(180,82,235,.16))}
     .more b{display:block;font-size:15px;margin-bottom:4px}
@@ -405,13 +414,15 @@
       en: {
         get: "Get the app", storeSmall: "Get it on", free: "Free · No sign-up · No added ads",
         heroT: "This is a preview. The real thing is the free Android app.",
-        heroD: "60,000+ stations, rewind live radio, favorites, Chromecast and Android Auto.",
+        heroD: "70,000+ stations, rewind live radio, favorites, Chromecast and Android Auto.",
         top: "Top stations", topNote: "Tap a station: it plays right here.",
         favs: "Your favorites", favAdd: "Add", inApp: "Only in the app", genres: "Explore by genre",
         navHome: "Home", navSearch: "Search", navFav: "Favorites", navSet: "Settings",
         searchPh: "Search a station...", all: "All",
-        moreT: "Looking for another station?", moreD: "This preview carries a small selection. The free app has 60,000+ stations from 230+ countries.",
-        noneT: "Not in this preview", noneD: "This station is waiting for you among the 60,000+ stations of the free app.",
+        appT: "Also in the free app", appNote: "These stations play in the Android app, not in this preview.", inAppTag: "In the app", searching: "Searching 70,000+ stations...",
+        stT: "{name} is in the app", stD: "This preview only plays a small selection. Install the free app to listen to this station and 70,000 more, with no sign-up.",
+        moreT: "Looking for another station?", moreD: "This preview carries a small selection. The free app has 70,000+ stations from 230+ countries.",
+        noneT: "Not in this preview", noneD: "This station is waiting for you among the 70,000+ stations of the free app.",
         libT: "Your favorites live in the app", libD: "Save your stations, sort them and find them again on every launch, in the car and on your TV.",
         setLang: "Language", setLangD: "21 languages in the app",
         fullT: "Open the full website", fullD: "Only in a real browser (Chrome, Firefox...)",
@@ -422,7 +433,7 @@
         extT: "The full site needs a real browser", extD: "It does not work inside Facebook, Instagram or TikTok. Open it in Chrome, Firefox or your usual browser:",
         ext1: "Tap the three dots <b>⋮</b> at the top of this page", ext2: "Choose <b>Open in browser</b>", extBtn: "Open in my browser", copy: "Copy the link", copied: "Link copied",
         f: {
-          stations: ["60,000+ stations", "Every country, every genre", "The whole world of radio", "Search by name, country, genre or language among more than 60,000 stations from 230+ countries."],
+          stations: ["70,000+ stations", "Every country, every genre", "The whole world of radio", "Search by name, country, genre or language among more than 70,000 stations from 230+ countries."],
           tbm: ["TimeBack Machine", "Rewind live radio", "Missed the start of a song?", "Go back in the live stream and listen again to what you just missed. Like a cassette deck for live radio."],
           favorites: ["Favorites", "Your stations, one tap away", "Keep your favorite stations", "Save as many stations as you like and find them again on every launch."],
           background: ["Screen off", "Plays when you leave", "Music that does not stop", "Here, the radio stops as soon as you close this page. The app keeps playing with the screen locked, with controls on the lock screen."],
@@ -435,13 +446,15 @@
       fr: {
         get: "Installer l'app", storeSmall: "Disponible sur", free: "Gratuit · Sans inscription · Sans publicités ajoutées",
         heroT: "Ceci est un aperçu. La vraie expérience, c'est l'app Android gratuite.",
-        heroD: "Plus de 60 000 stations, retour en arrière sur le direct, favoris, Chromecast et Android Auto.",
+        heroD: "Plus de 70 000 stations, retour en arrière sur le direct, favoris, Chromecast et Android Auto.",
         top: "Stations populaires", topNote: "Touchez une station : elle démarre ici même.",
         favs: "Vos favoris", favAdd: "Ajouter", inApp: "Uniquement dans l'app", genres: "Explorer par genre",
         navHome: "Accueil", navSearch: "Rechercher", navFav: "Favoris", navSet: "Réglages",
         searchPh: "Rechercher une station...", all: "Tout",
-        moreT: "Vous cherchez une autre station ?", moreD: "Cet aperçu propose une petite sélection. L'app gratuite réunit plus de 60 000 stations de plus de 230 pays.",
-        noneT: "Pas dans cet aperçu", noneD: "Cette station vous attend parmi les 60 000+ stations de l'app gratuite.",
+        appT: "Aussi dans l'app gratuite", appNote: "Ces stations s'écoutent dans l'app Android, pas dans cet aperçu.", inAppTag: "Dans l'app", searching: "Recherche parmi 70 000+ stations...",
+        stT: "{name} est dans l'app", stD: "Cet aperçu ne joue qu'une petite sélection. Installez l'app gratuite pour écouter cette station et 70 000 autres, sans inscription.",
+        moreT: "Vous cherchez une autre station ?", moreD: "Cet aperçu propose une petite sélection. L'app gratuite réunit plus de 70 000 stations de plus de 230 pays.",
+        noneT: "Pas dans cet aperçu", noneD: "Cette station vous attend parmi les 70 000+ stations de l'app gratuite.",
         libT: "Vos favoris vous attendent dans l'app", libD: "Enregistrez vos stations, classez-les et retrouvez-les à chaque lancement, en voiture comme sur votre télé.",
         setLang: "Langue", setLangD: "21 langues dans l'app",
         fullT: "Ouvrir le site complet", fullD: "Uniquement dans un vrai navigateur (Chrome, Firefox...)",
@@ -452,7 +465,7 @@
         extT: "Le site complet demande un vrai navigateur", extD: "Il ne fonctionne pas à l'intérieur de Facebook, Instagram ou TikTok. Ouvrez-le dans Chrome, Firefox ou votre navigateur habituel :",
         ext1: "Touchez les trois points <b>⋮</b> en haut de cette page", ext2: "Choisissez <b>Ouvrir dans le navigateur</b>", extBtn: "Ouvrir dans mon navigateur", copy: "Copier le lien", copied: "Lien copié",
         f: {
-          stations: ["60 000+ stations", "Tous les pays, tous les genres", "Toute la radio du monde", "Cherchez par nom, pays, genre ou langue parmi plus de 60 000 stations de plus de 230 pays."],
+          stations: ["70 000+ stations", "Tous les pays, tous les genres", "Toute la radio du monde", "Cherchez par nom, pays, genre ou langue parmi plus de 70 000 stations de plus de 230 pays."],
           tbm: ["TimeBack Machine", "Revenez en arrière sur le direct", "Raté le début d'un morceau ?", "Remontez le direct et réécoutez ce que vous venez de manquer. Comme un magnétophone pour la radio en direct."],
           favorites: ["Favoris", "Vos stations en un geste", "Gardez vos stations préférées", "Enregistrez autant de stations que vous voulez et retrouvez-les à chaque lancement."],
           background: ["Écran éteint", "Continue quand vous sortez", "Une musique qui ne s'arrête pas", "Ici, la radio se coupe dès que vous fermez cette page. L'app continue de jouer écran verrouillé, avec les commandes sur l'écran de verrouillage."],
@@ -500,7 +513,6 @@
       { k: "hiphop", c: "#047857,#2dd4bf" }, { k: "world", c: "#0f766e,#34d399" }
     ];
     var CATS = ["All", "Pop", "Rock", "News", "Electro"];
-    var TILE_COLORS = ["#3d7bf5,#b452eb", "#db2777,#fb7185", "#0f766e,#34d399", "#b45309,#eab308", "#6d28d9,#c084fc", "#b91c1c,#f97316", "#1e40af,#06b6d4", "#a21caf,#f472b6"];
 
     function $(id) { return document.getElementById(id); }
     function esc(s) {
@@ -513,20 +525,30 @@
       return '<a class="store' + (wide ? " wide" : "") + '" data-store="' + src + '" href="' + storeUrl(src) + '" target="_blank" rel="noopener">' + GPLAY +
         "<span><small>" + esc(T.storeSmall) + "</small><b>Google Play</b></span></a>";
     }
-    function initials(name) {
-      var w = String(name).replace(/\(.*?\)/g, "").replace(/[^0-9A-Za-zÀ-ÿ ]/g, " ").split(/\s+/).filter(Boolean);
-      if (!w.length) return "RS";
-      if (w.length === 1) return w[0].slice(0, 3).toUpperCase();
-      return (w[0].charAt(0) + w[1].charAt(0) + (w[2] && w[2].length < 4 ? w[2].charAt(0) : "")).toUpperCase();
-    }
-    function artStyle(name) {
-      var h = 0;
-      for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997;
-      return "background:linear-gradient(135deg," + TILE_COLORS[h % TILE_COLORS.length] + ")";
+    // Official station logos saved with the page (name → file in /lite2-logos); the others show the Radio Sphere artwork.
+    var LOGOS = {"100% NL":"100-nl","1LIVE (WDR)":"1live-wdr","89 FM A Rádio Rock":"89-fm-a-radio-rock","Absolute Radio":"absolute-radio","Antena 1 (RTP)":"antena-1-rtp","Antena 1 Brasil":"antena-1-brasil","Antena 3 (RTP)":"antena-3-rtp","Antenne Bayern":"antenne-bayern","BBC Radio 1":"bbc-radio-1","BBC Radio 2":"bbc-radio-2","BBC Radio 4":"bbc-radio-4","BBC Radio 6 Music":"bbc-radio-6-music","BBC World Service":"bbc-world-service","Band FM":"band-fm","Bayern 3":"bayern-3","Bel RTL":"bel-rtl","COPE":"cope","Cadena 100":"cadena-100","Cadena Dial":"cadena-dial","Cadena SER":"cadena-ser","Capital FM UK":"capital-fm-uk","Classic 21 (RTBF)":"classic-21-rtbf","Classic FM":"classic-fm","Deutschlandfunk":"deutschlandfunk","Deutschlandfunk Kultur":"deutschlandfunk-kultur","Deutschlandfunk Nova":"deutschlandfunk-nova","FIP":"fip","France Culture":"france-culture","France Info":"france-info","France Inter":"france-inter","France Musique":"france-musique","Fun Radio":"fun-radio","Heart UK":"heart-uk","Hit Radio FFH":"hit-radio-ffh","Ibiza Global Radio":"ibiza-global-radio","Joe NL":"joe-nl","Jovem Pan FM":"jovem-pan-fm","KEXP Seattle":"kexp-seattle","Kiss FM España":"kiss-fm-espana","Kiss UK":"kiss-uk","Klassik Radio":"klassik-radio","Los 40 Classic":"los-40-classic","Los 40 Dance":"los-40-dance","Los 40 Principales":"los-40-principales","Magic Radio":"magic-radio","Mouv'":"mouv","Máxima FM":"maxima-fm","NPO 3FM":"npo-3fm","NPO Radio 1":"npo-radio-1","NPO Radio 2":"npo-radio-2","NPO Radio 4":"npo-radio-4","NPO Radio 5":"npo-radio-5","NPR Program Stream":"npr-program-stream","NRJ":"nrj","Nostalgie":"nostalgie","Planet Rock":"planet-rock","Pure (RTBF)":"pure-rtbf","Qmusic NL":"qmusic-nl","RFM":"rfm","RTL":"rtl","RTL 102.5":"rtl-102-5","RTL2":"rtl2","Radio 105":"radio-105","Radio 24":"radio-24","Radio 538":"radio-538","Radio Hamburg":"radio-hamburg","Radio Italia":"radio-italia","Radio Marca":"radio-marca","Radio Monte Carlo":"radio-monte-carlo","Radio Paradise":"radio-paradise","Radio Paradise Global":"radio-paradise-global","Radio Paradise Mellow":"radio-paradise-mellow","Radio Veronica":"radio-veronica","Rai Isoradio":"rai-isoradio","Rai Radio 1":"rai-radio-1","Rai Radio 2":"rai-radio-2","Rai Radio 3":"rai-radio-3","Rock Antenne":"rock-antenne","Rock FM":"rock-fm","Rádio Comercial":"radio-comercial","SLAM!":"slam","SWR3":"swr3","Sky Radio":"sky-radio","Smooth Radio":"smooth-radio","SomaFM Beat Blender":"somafm-beat-blender","SomaFM Groove Salad":"somafm-groove-salad","SomaFM Indie Pop":"somafm-indie-pop","SomaFM Metal Detector":"somafm-metal-detector","TSF Jazz":"tsf-jazz","Venice Classic Radio":"venice-classic-radio","Virgin Radio Italy":"virgin-radio-italy","WDR 2":"wdr-2","WDR 4":"wdr-4","WWOZ New Orleans":"wwoz-new-orleans","bigFM":"bigfm","m2o":"m2o","Capital FM":"capital-fm-uk"};
+    var SPHERE = "/station-sphere.webp";
+    function logoOf(s) { return s.logo || (LOGOS[s.n] ? "/lite2-logos/" + LOGOS[s.n] + ".webp" : ""); }
+    // Remote logos: secure links only, never the hosts known for certificate alerts.
+    function safeLogo(url) {
+      url = String(url || "").trim();
+      if (!/^https:\/\/[^\s"'<>]+$/i.test(url)) return "";
+      if (/^https:\/\/([^\/]*\.)?rtbfradioplayer\.be(\/|$)/i.test(url)) return "";
+      return url;
     }
     function art(s, extra) {
-      return '<div class="art" style="' + artStyle(s.n) + '">' + esc(initials(s.n)) + (extra || "") + "</div>";
+      var src = logoOf(s);
+      return '<div class="art' + (src ? "" : " sphere") + '">' +
+        '<img class="logo" src="' + esc(src || SPHERE) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' + (extra || "") + "</div>";
     }
+    // A logo that fails to load becomes the Radio Sphere artwork, once.
+    document.addEventListener("error", function (e) {
+      var el = e.target;
+      if (!el || el.tagName !== "IMG" || !/(^| )logo( |$)/.test(el.className) || el.getAttribute("data-fb")) return;
+      el.setAttribute("data-fb", "1");
+      if (el.parentNode) el.parentNode.className += " sphere";
+      el.src = SPHERE;
+    }, true);
 
     // Statistics: never from the Lovable preview or a local copy, never able to break the page.
     var noStats = /lovable\.app$|lovableproject\.com$|^localhost$|^127\./.test(location.hostname);
@@ -596,12 +618,76 @@
           '<span class="item-heart" data-act="feat" data-f="favorites">' + ico("heart", "") + "</span></div>";
         n++;
       }
-      h += '<div class="more' + (n ? "" : " strong") + '"><b>' + esc(n ? T.moreT : T.noneT) + "</b><p>" + esc(n ? T.moreD : T.noneD) + "</p>" +
-        storeBtn(n ? "search" : "search-empty") + "</div>";
+      // Stations found in the whole directory: shown as they are, clearly marked as playing in the app only.
+      var found = remote.q === q ? remote.list : [], waiting = q.length >= 3 && remote.q !== q;
+      if (found.length) {
+        h += '<div class="app-head">' + ico("lock", "") + esc(T.appT) + '</div><p class="app-note">' + esc(T.appNote) + "</p>";
+        for (var j = 0; j < found.length; j++) {
+          h += '<div class="item" data-act="app-station" data-j="' + j + '" role="button" tabindex="0">' + art(found[j]) +
+            '<div class="item-txt"><div class="item-name">' + esc(found[j].n) + '</div><div class="item-sub">' + esc(found[j].sub) + "</div></div>" +
+            '<span class="in-app">' + ico("lock", "") + esc(T.inAppTag) + "</span></div>";
+        }
+      } else if (waiting) {
+        h += '<div class="app-wait">' + esc(T.searching) + "</div>";
+      }
+      var any = n || found.length || waiting;
+      h += '<div class="more' + (any ? "" : " strong") + '"><b>' + esc(any ? T.moreT : T.noneT) + "</b><p>" + esc(any ? T.moreD : T.noneD) + "</p>" +
+        storeBtn(any ? "search" : "search-empty") + "</div>";
       $("s-list").innerHTML = h;
       if (!n && q.length > 2 && q !== lastMiss) { lastMiss = q; track("lite2-search-miss"); }
     }
     var lastMiss = "";
+
+    // ── Whole-directory search (Radio Browser): read-only, results play in the app only ──
+    var RB = ["https://de1.api.radio-browser.info", "https://fr1.api.radio-browser.info", "https://nl1.api.radio-browser.info"];
+    var remote = { q: "", list: [] }, remoteTimer = null, remoteSeq = 0;
+    function plain(v) { return String(v || "").toLowerCase().replace(/[^0-9a-z\u00e0-\u00ff]+/g, " ").replace(/^ +| +$/g, ""); }
+    function remoteDone(q, rows) {
+      var seen = {}, list = [], i;
+      for (i = 0; i < STATIONS.length; i++) seen[plain(STATIONS[i].n)] = 1;
+      for (i = 0; i < rows.length && list.length < 8; i++) {
+        var r = rows[i] || {}, name = String(r.name || "").replace(/\s+/g, " ").replace(/^ | $/g, ""), key = plain(name);
+        if (!name || name.length > 60 || !key || seen[key]) continue;
+        seen[key] = 1;
+        var tag = String(r.tags || "").split(",")[0].replace(/^ +| +$/g, "");
+        list.push({ n: name, logo: safeLogo(r.favicon), sub: [r.country, tag].filter(Boolean).join(" · ") });
+      }
+      remote = { q: q, list: list };
+      if (query.trim().toLowerCase() === q) { renderSearchList(); if (list.length) track("lite2-search-app", { results: list.length }); }
+    }
+    function remoteAsk(q, seq, k) {
+      if (seq !== remoteSeq) return;
+      if (k >= RB.length) { remoteDone(q, []); return; }
+      var next = function () { remoteAsk(q, seq, k + 1); };
+      try {
+        var x = new XMLHttpRequest();
+        x.open("GET", RB[k] + "/json/stations/search?name=" + encodeURIComponent(q) + "&limit=30&order=clickcount&reverse=true&hidebroken=true");
+        x.timeout = 6000;
+        x.onload = function () {
+          if (seq !== remoteSeq) return;
+          var rows = null;
+          try { rows = JSON.parse(x.responseText); } catch (e) {}
+          if (x.status === 200 && rows && typeof rows.length === "number") remoteDone(q, rows); else next();
+        };
+        x.onerror = next; x.ontimeout = next;
+        x.send();
+      } catch (e) { next(); }
+    }
+    function remoteSearch() {
+      var q = query.trim().toLowerCase();
+      if (remoteTimer) clearTimeout(remoteTimer);
+      remoteSeq++;
+      if (q.length < 3 || remote.q === q) return;
+      var seq = remoteSeq;
+      remoteTimer = setTimeout(function () { remoteAsk(q, seq, 0); }, 450);
+    }
+    function stationSheet(j) {
+      var st = remote.list[j];
+      if (!st) return;
+      openSheet('<div class="sheet-art">' + art(st) + "</div><h3>" + esc(T.stT.replace("{name}", st.n)) + "</h3><p>" + esc(T.stD) + '</p><span class="tag-free">' + esc(T.freeTag) + "</span>" +
+        storeBtn("search-station", true) + '<button type="button" class="later" data-act="close-sheet-btn">' + esc(T.later) + "</button>");
+      track("lite2-station-locked", { station: st.n });
+    }
     function renderPills() {
       var h = "";
       for (var i = 0; i < CATS.length; i++) {
@@ -612,7 +698,7 @@
     function renderSearch() {
       $("v-search").innerHTML = '<input class="search" id="s-input" type="search" autocomplete="off" placeholder="' + esc(T.searchPh) + '" aria-label="' + esc(T.searchPh) + '" />' +
         '<div class="pills" id="s-pills"></div><div id="s-list"></div>';
-      $("s-input").addEventListener("input", function (e) { query = e.target.value; renderSearchList(); });
+      $("s-input").addEventListener("input", function (e) { query = e.target.value; remoteSearch(); renderSearchList(); });
       renderPills(); renderSearchList();
     }
     function renderLibrary() {
@@ -697,7 +783,8 @@
       try {
         if ("mediaSession" in navigator) {
           navigator.mediaSession.metadata = new window.MediaMetadata({ title: s.n, artist: "Radio Sphere", album: s.g,
-            artwork: [{ src: location.origin + "/station-sphere.webp", sizes: "512x512", type: "image/webp" }] });
+            artwork: logoOf(s) ? [{ src: location.origin + logoOf(s), sizes: "160x160", type: "image/webp" }]
+              : [{ src: location.origin + SPHERE, sizes: "512x512", type: "image/webp" }] });
         }
       } catch (e) {}
       track("lite2-play", { station: s.n });
@@ -804,6 +891,7 @@
       if (act === "close-sheet") { if (e.target === el) closeSheet(); return; }
       if (act === "play") pick(Number(el.getAttribute("data-i")));
       else if (act === "toggle") toggle();
+      else if (act === "app-station") stationSheet(Number(el.getAttribute("data-j")));
       else if (act === "feat") featSheet(el.getAttribute("data-f"));
       else if (act === "tab") showTab(el.getAttribute("data-tab"));
       else if (act === "cat") { cat = el.getAttribute("data-cat"); renderPills(); renderSearchList(); }

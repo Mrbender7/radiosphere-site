@@ -1,7 +1,7 @@
 {
   "name": "RadioSphere.be",
   "short_name": "RadioSphere.be",
-  "description": "Écoutez 50 000+ stations radio gratuites sans publicité. TimeBack Machine exclusive.",
+  "description": "Écoutez 70 000+ stations radio gratuites sans publicité. TimeBack Machine exclusive.",
   "start_url": "/",
   "scope": "/",
   "id": "/",
@@ -53,7 +53,7 @@
       "sizes": "1920x1080",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "RadioSphere.be sur PC — recherche et lecture de plus de 50 000 radios gratuites"
+      "label": "RadioSphere.be sur PC — recherche et lecture de plus de 70 000 radios gratuites"
     },
     {
       "src": "/screenshot-mobile.png",

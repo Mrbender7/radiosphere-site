@@ -15,7 +15,7 @@ Discover **Radio Sphere**, the free app to explore radio frequencies from all ov
 
 ## ✨ Features
 
-- **🌐 Global Access** — Listen to 60,000+ stations across 230+ countries via the [Radio Browser](https://www.radio-browser.info/) API, with smart mirror failover and a static fallback after 5 s.
+- **🌐 Global Access** — Listen to 70,000+ stations across 230+ countries via the [Radio Browser](https://www.radio-browser.info/) API, with smart mirror failover and a static fallback after 5 s.
 - **🗣️ Multilingual** — 21 interface languages: 🇫🇷 French, 🇬🇧 English, 🇪🇸 Spanish, 🇩🇪 German, 🇮🇹 Italian, 🇳🇱 Dutch, 🇸🇪 Swedish, 🇵🇹 Portuguese, 🇧🇷 Portuguese (Brasil), 🇮🇳 Hindi, 🇵🇱 Polish, 🇨🇳 Simplified Chinese, 🇹🇼 Traditional Chinese, 🇯🇵 Japanese, 🇹🇷 Turkish, 🇷🇺 Russian, 🇺🇦 Ukrainian, 🇮🇩 Indonesian, 🇲🇾 Malay, 🇹🇭 Thai, 🇸🇦 Arabic.
 - **🔍 Advanced Search** — Filter by name, country, genre, language & codec with searchable multi-select dropdowns.
 - **🎛️ Display Modes** — Grid, list, small and large views with fade-in transitions.

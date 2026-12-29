@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google" content="notranslate" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Radio Sphere — Lite</title>
+  <meta name="description" content="Radio Sphere Lite — listen to free radio stations from anywhere, even inside in-app browsers. No ads, no tracking, no signup." />
+  <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Umami analytics: same site-id as the full app, so lite pageviews
+       and CTA clicks land in the same dashboard. Loaded async, never
+       blocks render even on slow WebView networks. -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="73a30cfd-4d45-43c2-b296-c4d3a39cd898"></script>
+  <!-- If lite.html is opened in a REAL browser (not an in-app WebView),
+       redirect to the full app immediately so users don't have to click twice.
+       ?keeplite=1 lets power-users force the lite version on purpose. -->
+  <script>
+    (function () {
+      try {
+        var ua = navigator.userAgent || "";
+        var inAppRx = /FBAN|FBAV|FB_IAB|FB4A|FBIOS|FBSV|FBDV|FBMD|Messenger|MessengerLite|Instagram|Threads|Barcelona|Line\/|MicroMessenger|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|Pinterest|LinkedInApp|KAKAOTALK|NAVER|WhatsApp|GSA\/|Reddit/i;
+        var keepLite = location.search.indexOf("keeplite=1") !== -1;
+        if (!inAppRx.test(ua) && !keepLite) {
+          var qs = location.search ? (location.search + "&full=1") : "?full=1";
+          location.replace("/" + qs + (location.hash || ""));
+        }
+      } catch (e) { /* never block the page */ }
+    })();
+  </script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:#0a0a0a;color:#f2f2f2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased;min-height:100%}
+    body{padding-bottom:96px}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+    /* Banner */
+    .banner{background:linear-gradient(135deg,#3b6cf5 0%,#8b5cf6 100%);padding:14px 16px;font-size:13px;line-height:1.45;color:#fff}
+    .banner-inner{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+    .banner-title{font-weight:700;display:flex;align-items:center;gap:8px}
+    .banner-title svg{flex:0 0 auto}
+    .banner-text{opacity:.95;font-size:12.5px}
+    .banner-multilang{font-size:11.5px;opacity:.85;font-style:italic}
+    .banner-actions{display:flex;flex-wrap:wrap;gap:8px}
+    /* Arrow hint for in-app browser menu */
+    .arrow-hint{position:fixed;top:2px;right:36px;z-index:200;pointer-events:none;animation:arrow-bounce 1.4s ease-in-out infinite}
+    .arrow-hint svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+    @keyframes arrow-bounce{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-10px);opacity:1}}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:600;transition:transform .15s ease,opacity .15s ease;white-space:nowrap}
+    .btn:active{transform:scale(.97)}
+    .btn-light{background:#fff;color:#3b3b8a}
+    .btn-outline{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+    .browser-icons{display:inline-flex;align-items:center;gap:6px;margin-left:4px;vertical-align:middle}
+    .browser-icons svg{width:14px;height:14px;display:block}
+    /* Header */
+    .hero{padding:24px 16px 8px;text-align:center;max-width:880px;margin:0 auto}
+    .logo{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(135deg,#3b6cf5,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .logo-img{width:34px;height:34px;border-radius:8px;display:block;flex:0 0 auto;filter:drop-shadow(0 0 12px rgba(139,92,246,.45))}
+    .tagline{margin:8px 0 0;font-size:12.5px;color:#9a9a9a}
+    /* Search */
+    .search-wrap{max-width:880px;margin:18px auto 8px;padding:0 16px}
+    .search{width:100%;padding:12px 14px;border-radius:12px;background:#181818;border:1px solid #2a2a2a;color:#f2f2f2;font-size:14px;outline:none;transition:border-color .15s}
+    .search:focus{border-color:#3b6cf5}
+    .search::placeholder{color:#6a6a6a}
+    /* Section */
+    .section{max-width:880px;margin:14px auto 0;padding:0 16px}
+    .section-title{font-size:14px;font-weight:700;color:#cfcfcf;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+    .section-title::before{content:"";display:inline-block;width:3px;height:14px;background:linear-gradient(180deg,#3b6cf5,#8b5cf6);border-radius:2px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+    .card{background:#141414;border:1px solid #232323;border-radius:14px;padding:12px 12px 14px;text-align:left;transition:border-color .15s,transform .15s,background .15s;display:flex;flex-direction:column;gap:8px;min-height:108px}
+    .card:hover,.card:focus-visible{border-color:#3b6cf5;background:#181a22}
+    .card.active{border-color:#8b5cf6;background:linear-gradient(135deg,rgba(59,108,245,.12),rgba(139,92,246,.12))}
+    .card-name{font-size:13.5px;font-weight:700;line-height:1.25;color:#f2f2f2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .card-meta{font-size:11px;color:#888;display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+    .card-genre{color:#a78bfa;font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+    .empty{color:#9a9a9a;font-size:13px;text-align:center;padding:28px 16px;line-height:1.55}
+    .empty strong{color:#f2f2f2;display:block;margin-bottom:6px;font-size:14px}
+    .empty a{color:#a78bfa;text-decoration:underline;text-underline-offset:2px;font-weight:600}
+    .empty .wink{font-size:16px}
+    /* Sticky player */
+    .player{position:fixed;left:0;right:0;bottom:0;background:rgba(15,15,17,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #232323;padding:10px 14px;z-index:50;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+    .player-inner{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px}
+    .player-info{flex:1 1 auto;min-width:0}
+    .player-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2f2f2}
+    .player-sub{font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .player-empty{font-size:12.5px;color:#666;font-style:italic}
+    .play-btn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3b6cf5,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 16px rgba(59,108,245,.4);transition:transform .12s}
+    .play-btn:active{transform:scale(.94)}
+    .play-btn[disabled]{opacity:.4;box-shadow:none}
+    .vol{flex:0 0 auto;display:flex;align-items:center;gap:6px;color:#888}
+    .vol input[type=range]{width:80px;-webkit-appearance:none;appearance:none;height:4px;background:#2a2a2a;border-radius:2px;outline:none}
+    .vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#a78bfa;cursor:pointer}
+    .vol input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#a78bfa;cursor:pointer;border:0}
+    @media (max-width:480px){.vol input[type=range]{width:64px}}
+    .pulse{animation:pulse 1.4s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+    /* Pills */
+    .pills-wrap{max-width:880px;margin:10px auto 4px;padding:0 16px;position:relative}
+    .pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:4px 0 6px;scroll-behavior:smooth}
+    .pills::-webkit-scrollbar{display:none}
+    .pill{flex:0 0 auto;padding:7px 14px;border-radius:999px;background:#181818;border:1px solid #2a2a2a;color:#cfcfcf;font-size:12.5px;font-weight:600;letter-spacing:.01em;transition:all .15s;white-space:nowrap}
+    .pill:hover{border-color:#3b6cf5;color:#fff}
+    .pill.active{background:linear-gradient(135deg,#3b6cf5,#8b5cf6);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(139,92,246,.35)}
+    /* Footer */
+    .footer{max-width:880px;margin:28px auto 12px;padding:0 16px;font-size:11px;color:#666;text-align:center;line-height:1.6}
+    .footer a{color:#8b5cf6;text-decoration:underline;text-underline-offset:2px}
+    /* Mascot — perched on the player edge */
+    .mascot{position:fixed;right:18px;bottom:62px;width:58px;height:58px;z-index:51;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+    @media (max-width:480px){.mascot{width:44px;height:44px;right:10px;bottom:58px}}
+  </style>
+</head>
+<body>
+  <div class="arrow-hint" aria-hidden="true" title="Tap the menu button here">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg>
+  </div>
+  <div class="banner" role="region" aria-label="In-app browser notice">
+    <div class="banner-inner">
+      <div class="banner-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span id="banner-title">For a better experience 📻</span>
+      </div>
+      <div class="banner-text" id="banner-text">
+        Tap the three dots <b>[ ⋮ ]</b> and select <b>'Open in browser'</b> for the full experience (TimeBack, 70k+ stations).
+      </div>
+      <div class="banner-actions">
+        <a class="btn" style="background:#0a0a0a;color:#fff;border:1px solid #000;box-shadow:0 2px 8px rgba(0,0,0,.4)" href="https://play.google.com/store/apps/details?id=com.fhm.radiosphere" target="_blank" rel="noopener" id="cta-android">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3 2.5v19l10.5-9.5z" opacity=".95"/><path fill="#FBBC05" d="M13.5 12L3 21.5l13-7.5z"/><path fill="#EA4335" d="M13.5 12L16 14l5-2.8c1.3-.7 1.3-2.7 0-3.4L16 5l-2.5 2z"/><path fill="#4285F4" d="M3 2.5L13.5 12 3 21.5z" opacity=".7"/></svg>
+          <span id="banner-btn">Get the Android App</span>
+        </a>
+        <a class="btn btn-light" href="https://radiosphere.be/?full=1#full" target="_blank" rel="noopener" id="cta-full">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M21 14v7H3V3h7"/></svg>
+          <span id="banner-full">Open full site</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="logo"><img class="logo-img" src="/lite-logo.png" alt="" width="34" height="34" decoding="async" />Radio Sphere</div>
+    <p class="tagline">Free radio · No ads · No signup · Lite edition</p>
+  </header>
+
+  <img class="mascot" src="/lite-hiro.png" alt="" aria-hidden="true" width="96" height="96" decoding="async" loading="lazy" />
+
+  <div class="search-wrap">
+    <input class="search" id="search" type="search" placeholder="Search a station..." aria-label="Search a station" autocomplete="off" />
+  </div>
+
+  <div class="pills-wrap">
+    <div class="pills" id="pills" role="tablist" aria-label="Filter by category"></div>
+  </div>
+
+  <section class="section">
+    <h2 class="section-title">Top stations</h2>
+    <div class="grid" id="grid" role="list"></div>
+    <p class="empty" id="empty" hidden>
+      <strong>No station matches your search here.</strong>
+      Lite carries ~70 curated stations — the rest are waiting on the <a href="https://radiosphere.be/?full=1#full" target="_blank" rel="noopener">full site</a> or in the <a href="https://play.google.com/store/apps/details?id=com.fhm.radiosphere" target="_blank" rel="noopener" id="cta-android-inline">Android app</a> <span class="wink">😉</span>
+    </p>
+  </section>
+
+  <p class="footer">
+    Radio Sphere Lite is a stripped-down emergency build for in-app browsers.<br/>
+    The <a href="https://radiosphere.be/?full=1#full" target="_blank" rel="noopener">full version</a> ships with 70,000+ stations, TimeBack Machine, Chromecast, favourites, multilingual UI and much more.
+  </p>
+
+  <div class="player" role="region" aria-label="Audio player">
+    <div class="player-inner">
+      <div class="player-info">
+        <div class="player-name" id="p-name">Pick a station above</div>
+        <div class="player-sub" id="p-sub"><span class="player-empty">No station selected</span></div>
+      </div>
+      <button class="play-btn" id="p-btn" aria-label="Play / pause" disabled>
+        <svg id="p-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </button>
+      <label class="vol" aria-label="Volume">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <input id="p-vol" type="range" min="0" max="100" value="80" />
+      </label>
+    </div>
+    <audio id="audio" preload="none" crossorigin="anonymous"></audio>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // Curated, language-targeted, HTTPS-only stations.
+    // Only well-known national broadcasters and major commercial networks
+    // with proven-reliable streams — no obscure / dead-prone URLs.
+    var stationsByLanguage = {
+      "fr": [
+        // France — national public
+        { n: "France Inter",     cat: "News",    g: "Public",   u: "https://icecast.radiofrance.fr/franceinter-midfi.mp3" },
+        { n: "France Info",      cat: "News",    g: "News",     u: "https://icecast.radiofrance.fr/franceinfo-midfi.mp3" },
+        { n: "France Culture",   cat: "News",    g: "Talk",     u: "https://icecast.radiofrance.fr/franceculture-midfi.mp3" },
+        { n: "France Musique",   cat: "News",    g: "Classical",u: "https://icecast.radiofrance.fr/francemusique-midfi.mp3" },
+        { n: "FIP",              cat: "Pop",     g: "Eclectic", u: "https://icecast.radiofrance.fr/fip-midfi.mp3" },
+        { n: "Mouv'",            cat: "Pop",     g: "Hip-Hop",  u: "https://icecast.radiofrance.fr/mouv-midfi.mp3" },
+        // France — commercial
+        { n: "NRJ",              cat: "Pop",     g: "Hits",     u: "https://scdn.nrjaudio.fm/audio1/fr/30001/mp3_128.mp3" },
+        { n: "Nostalgie",        cat: "Pop",     g: "Oldies",   u: "https://scdn.nrjaudio.fm/audio1/fr/30601/mp3_128.mp3" },
+        { n: "Chérie FM",        cat: "Pop",     g: "Pop",      u: "https://scdn.nrjaudio.fm/audio1/fr/30201/mp3_128.mp3" },
+        { n: "Rire & Chansons",  cat: "Pop",     g: "Talk",     u: "https://scdn.nrjaudio.fm/audio1/fr/30401/mp3_128.mp3" },
+        { n: "RTL",              cat: "News",    g: "Talk",     u: "https://streaming.radio.rtl.fr/rtl-1-44-128" },
+        { n: "RTL2",             cat: "Rock",    g: "Pop Rock", u: "https://streaming.radio.rtl.fr/rtl2-1-44-128" },
+        { n: "Fun Radio",        cat: "Electro", g: "Dance",    u: "https://stream.funradio.fr/fun-1-44-128" },
+        { n: "TSF Jazz",         cat: "News",    g: "Jazz",     u: "https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3" },
+        // Belgique francophone (RTBF)
+        { n: "La Première (RTBF)", cat: "News",  g: "Public",   u: "https://radios.rtbf.be/lapremiere-128.mp3" },
+        { n: "Classic 21 (RTBF)",  cat: "Rock",  g: "Classic Rock", u: "https://radios.rtbf.be/classic21-128.mp3" },
+        { n: "Pure (RTBF)",        cat: "Electro", g: "Electronic", u: "https://radios.rtbf.be/pure-128.mp3" },
+        { n: "VivaCité (RTBF)",    cat: "Pop",   g: "Pop",      u: "https://radios.rtbf.be/vivacite-128.mp3" },
+        { n: "Musiq3 (RTBF)",      cat: "News",  g: "Classical",u: "https://radios.rtbf.be/musiq3-128.mp3" },
+        { n: "Bel RTL",            cat: "News",  g: "Talk",     u: "https://radios.rtl.be/belrtl-128.mp3" }
+      ],
+      "en": [
+        // UK — BBC
+        { n: "BBC Radio 1",       cat: "Pop",     g: "Hits",       u: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one" },
+        { n: "BBC Radio 2",       cat: "Pop",     g: "Adult Pop",  u: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_two" },
+        { n: "BBC Radio 4",       cat: "News",    g: "News / Talk",u: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm" },
+        { n: "BBC Radio 6 Music", cat: "Rock",    g: "Alternative",u: "https://stream.live.vc.bbcmedia.co.uk/bbc_6music" },
+        { n: "BBC World Service", cat: "News",    g: "News",       u: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service" },
+        // UK — commercial
+        { n: "Capital FM",        cat: "Pop",     g: "Hits",       u: "https://media-ssl.musicradio.com/CapitalMP3" },
+        { n: "Heart UK",          cat: "Pop",     g: "Pop",        u: "https://media-ssl.musicradio.com/HeartLondonMP3" },
+        { n: "Smooth Radio",      cat: "Pop",     g: "Smooth",     u: "https://media-ssl.musicradio.com/SmoothUKMP3" },
+        { n: "Classic FM",        cat: "News",    g: "Classical",  u: "https://media-ssl.musicradio.com/ClassicFMMP3" },
+        { n: "Absolute Radio",    cat: "Rock",    g: "Rock",       u: "https://edge-bauerall-01-gos2.sharp-stream.com/absoluteradio.mp3" },
+        { n: "Planet Rock",       cat: "Rock",    g: "Classic Rock", u: "https://edge-bauerall-02-gos2.sharp-stream.com/net2national.mp3?aw_0_1st.bauer_brand=PlanetRock" },
+        { n: "Kiss UK",           cat: "Electro", g: "Dance",      u: "https://edge-bauerall-01-gos2.sharp-stream.com/kissnational.mp3" },
+        { n: "Magic Radio",       cat: "Pop",     g: "Easy",       u: "https://edge-bauerall-01-gos2.sharp-stream.com/magic.mp3" },
+        // USA
+        { n: "NPR Program Stream",cat: "News",    g: "News",       u: "https://npr-ice.streamguys1.com/live.mp3" },
+        { n: "KEXP Seattle",      cat: "Rock",    g: "Indie",      u: "https://kexp.streamguys1.com/kexp160.aac" },
+        { n: "Radio Paradise",    cat: "Rock",    g: "Eclectic",   u: "https://stream.radioparadise.com/aac-128" },
+        { n: "WWOZ New Orleans",  cat: "News",    g: "Jazz/Blues", u: "https://wwoz-sc.streamguys1.com/wwoz-hi.mp3" },
+        { n: "SomaFM Groove Salad",cat: "Electro",g: "Ambient",    u: "https://ice1.somafm.com/groovesalad-128-mp3" },
+        { n: "SomaFM Indie Pop",  cat: "Pop",     g: "Indie Pop",  u: "https://ice1.somafm.com/indiepop-128-mp3" },
+        { n: "SomaFM Metal Detector", cat: "Rock",g: "Metal",      u: "https://ice1.somafm.com/metal-128-mp3" }
+      ],
+      "es": [
+        { n: "Cadena SER",        cat: "News",    g: "News / Talk",u: "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASER.mp3" },
+        { n: "Los 40 Principales",cat: "Pop",     g: "Hits",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3" },
+        { n: "Cadena Dial",       cat: "Pop",     g: "Spanish Pop",u: "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3" },
+        { n: "Máxima FM",         cat: "Electro", g: "Dance",      u: "https://playerservices.streamtheworld.com/api/livestream-redirect/MAXIMAFM.mp3" },
+        { n: "Rock FM",           cat: "Rock",    g: "Classic Rock", u: "https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKFM.mp3" },
+        { n: "M80 Radio",         cat: "Pop",     g: "Oldies",     u: "https://playerservices.streamtheworld.com/api/livestream-redirect/M80.mp3" },
+        { n: "Kiss FM España",    cat: "Pop",     g: "Adult Pop",  u: "https://playerservices.streamtheworld.com/api/livestream-redirect/KISSFM.mp3" },
+        { n: "COPE",              cat: "News",    g: "News / Talk",u: "https://flucast-b04-01.flumotion.com/cope/net1.mp3" },
+        { n: "Cadena 100",        cat: "Pop",     g: "Pop",        u: "https://flucast-b04-01.flumotion.com/cope/c100.mp3" },
+        { n: "Ibiza Global Radio",cat: "Electro", g: "House",      u: "https://ibizaglobalradio.streaming-pro.com:8024/;stream.mp3" },
+        { n: "Los 40 Classic",    cat: "Pop",     g: "Classics",   u: "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3" },
+        { n: "Los 40 Dance",      cat: "Electro", g: "Dance",      u: "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_DANCE.mp3" },
+        { n: "Radio Marca",       cat: "News",    g: "Sports",     u: "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_MARCA.mp3" }
+      ],
+      "de": [
+        { n: "Deutschlandfunk",   cat: "News",    g: "Public News",u: "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3" },
+        { n: "Deutschlandfunk Kultur", cat: "News", g: "Culture",  u: "https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3" },
+        { n: "Deutschlandfunk Nova",   cat: "News", g: "Talk",     u: "https://st03.sslstream.dlf.de/dlf/03/128/mp3/stream.mp3" },
+        { n: "1LIVE (WDR)",       cat: "Pop",     g: "Hits",       u: "https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3" },
+        { n: "WDR 2",             cat: "Pop",     g: "Adult Pop",  u: "https://wdr-wdr2-aachenundregion.icecastssl.wdr.de/wdr/wdr2/aachenundregion/mp3/128/stream.mp3" },
+        { n: "WDR 4",             cat: "Pop",     g: "Schlager",   u: "https://wdr-wdr4-live.icecastssl.wdr.de/wdr/wdr4/live/mp3/128/stream.mp3" },
+        { n: "Bayern 3",          cat: "Pop",     g: "Hits",       u: "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid" },
+        { n: "SWR3",              cat: "Pop",     g: "Pop Rock",   u: "https://liveradio.swr.de/sw282p3/swr3/play.mp3" },
+        { n: "Hit Radio FFH",     cat: "Pop",     g: "Pop Hits",   u: "https://mp3.ffh.de/radioffh/hqlivestream.mp3" },
+        { n: "Antenne Bayern",    cat: "Pop",     g: "Hits",       u: "https://stream.antenne.de/antenne" },
+        { n: "Radio Hamburg",     cat: "Pop",     g: "Hits",       u: "https://stream.radiohamburg.de/rhh-live/mp3-128/linkradiohamburg" },
+        { n: "bigFM",             cat: "Electro", g: "Dance",      u: "https://streams.bigfm.de/bigfm-deutschland-128-mp3" },
+        { n: "Rock Antenne",      cat: "Rock",    g: "Rock",       u: "https://stream.rockantenne.de/rockantenne/stream/mp3" },
+        { n: "Klassik Radio",     cat: "News",    g: "Classical",  u: "https://stream.klassikradio.de/live/mp3-192/" }
+      ],
+      "it": [
+        { n: "Rai Radio 1",       cat: "News",    g: "Public",     u: "https://icestreaming.rai.it/1.mp3" },
+        { n: "Rai Radio 2",       cat: "Pop",     g: "Pop",        u: "https://icestreaming.rai.it/2.mp3" },
+        { n: "Rai Radio 3",       cat: "News",    g: "Culture",    u: "https://icestreaming.rai.it/3.mp3" },
+        { n: "Rai Isoradio",      cat: "News",    g: "Traffic",    u: "https://icestreaming.rai.it/12.mp3" },
+        { n: "RTL 102.5",         cat: "Pop",     g: "Hits",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/RTL_1025.mp3" },
+        { n: "Radio 105",         cat: "Pop",     g: "Hits",       u: "https://icecast.unitedradio.it/Radio105.mp3" },
+        { n: "Virgin Radio Italy",cat: "Rock",    g: "Rock",       u: "https://icecast.unitedradio.it/Virgin.mp3" },
+        { n: "Radio Monte Carlo", cat: "Pop",     g: "Lounge",     u: "https://icecast.unitedradio.it/Radio_Monte_Carlo.mp3" },
+        { n: "m2o",               cat: "Electro", g: "Dance",      u: "https://icecast.unitedradio.it/m2o.mp3" },
+        { n: "Radio Italia",      cat: "Pop",     g: "Italian Pop",u: "https://flv11.fluidstream.net/RadioItalia.mp3" },
+        { n: "Radio 24",          cat: "News",    g: "News / Talk",u: "https://shoutcast.radio24.ilsole24ore.com/stream/1/" },
+        { n: "Venice Classic Radio", cat: "News", g: "Classical",  u: "https://uk2.streamingpulse.com/ssl/vcr1" }
+      ],
+      "pt": [
+        { n: "Antena 1 (RTP)",    cat: "News",    g: "Public",     u: "https://radiocast.rtp.pt/antena1" },
+        { n: "Antena 3 (RTP)",    cat: "Pop",     g: "Alternative",u: "https://radiocast.rtp.pt/antena3" },
+        { n: "Rádio Comercial",   cat: "Pop",     g: "Hits",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/SCOMERCIAL.mp3" },
+        { n: "RFM",               cat: "Pop",     g: "Pop",        u: "https://playerservices.streamtheworld.com/api/livestream-redirect/RFM.mp3" },
+        { n: "M80 Portugal",      cat: "Pop",     g: "Oldies",     u: "https://playerservices.streamtheworld.com/api/livestream-redirect/M80.mp3" },
+        { n: "Mega Hits",         cat: "Pop",     g: "Top 40",     u: "https://playerservices.streamtheworld.com/api/livestream-redirect/MEGA_HITS.mp3" },
+        // Brasil
+        { n: "Mix FM São Paulo",  cat: "Pop",     g: "Hits",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULO.mp3" },
+        { n: "Antena 1 Brasil",   cat: "Pop",     g: "Adult Pop",  u: "https://playerservices.streamtheworld.com/api/livestream-redirect/ANTENA1.mp3" },
+        { n: "89 FM A Rádio Rock",cat: "Rock",    g: "Rock",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO89FM.mp3" },
+        { n: "Jovem Pan FM",      cat: "Pop",     g: "Hits",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOVEMPANFMSP_ADP.aac" },
+        { n: "Band FM",           cat: "Pop",     g: "Pop",        u: "https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SPAAC.aac" }
+      ],
+      "nl": [
+        { n: "NPO Radio 1",       cat: "News",    g: "News / Talk",u: "https://icecast.omroep.nl/radio1-bb-mp3" },
+        { n: "NPO Radio 2",       cat: "Pop",     g: "Adult Pop",  u: "https://icecast.omroep.nl/radio2-bb-mp3" },
+        { n: "NPO 3FM",           cat: "Pop",     g: "Hits",       u: "https://icecast.omroep.nl/3fm-bb-mp3" },
+        { n: "NPO Radio 4",       cat: "News",    g: "Classical",  u: "https://icecast.omroep.nl/radio4-bb-mp3" },
+        { n: "NPO Radio 5",       cat: "Pop",     g: "Oldies",     u: "https://icecast.omroep.nl/radio5-bb-mp3" },
+        { n: "Qmusic NL",         cat: "Pop",     g: "Hits",       u: "https://icecast-qmusicnl-cdp.triple-it.nl/Qmusic_nl_live_96.mp3" },
+        { n: "Radio 538",         cat: "Pop",     g: "Hits",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3" },
+        { n: "Sky Radio",         cat: "Pop",     g: "Hits",       u: "https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3" },
+        { n: "Radio Veronica",    cat: "Rock",    g: "Classic Rock", u: "https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3" },
+        { n: "100% NL",           cat: "Pop",     g: "Dutch Pop",  u: "https://stream.100p.nl/100pctnl.mp3" },
+        { n: "SLAM!",             cat: "Electro", g: "Dance",      u: "https://stream.slam.nl/slam_mp3" },
+        { n: "Joe NL",            cat: "Pop",     g: "Feel Good",  u: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOE_NL.mp3" }
+      ],
+      "int": [
+        { n: "BBC World Service", cat: "News",    g: "News",       u: "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service" },
+        { n: "BBC Radio 1",       cat: "Pop",     g: "Hits",       u: "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one" },
+        { n: "BBC Radio 6 Music", cat: "Rock",    g: "Alternative",u: "https://stream.live.vc.bbcmedia.co.uk/bbc_6music" },
+        { n: "NPR Program Stream",cat: "News",    g: "News",       u: "https://npr-ice.streamguys1.com/live.mp3" },
+        { n: "Radio Paradise",    cat: "Rock",    g: "Eclectic",   u: "https://stream.radioparadise.com/aac-128" },
+        { n: "Radio Paradise Mellow", cat: "Pop", g: "Mellow",     u: "https://stream.radioparadise.com/mellow-128" },
+        { n: "Radio Paradise Global", cat: "Pop", g: "World",      u: "https://stream.radioparadise.com/global-128" },
+        { n: "KEXP Seattle",      cat: "Rock",    g: "Indie",      u: "https://kexp.streamguys1.com/kexp160.aac" },
+        { n: "SomaFM Groove Salad", cat: "Electro", g: "Ambient",  u: "https://ice1.somafm.com/groovesalad-128-mp3" },
+        { n: "SomaFM Beat Blender", cat: "Electro", g: "Deep House", u: "https://ice1.somafm.com/beatblender-128-mp3" },
+        { n: "SomaFM Indie Pop",  cat: "Pop",     g: "Indie",      u: "https://ice1.somafm.com/indiepop-128-mp3" },
+        { n: "SomaFM Metal Detector", cat: "Rock", g: "Metal",     u: "https://ice1.somafm.com/metal-128-mp3" },
+        { n: "Capital FM UK",     cat: "Pop",     g: "Hits",       u: "https://media-ssl.musicradio.com/CapitalMP3" },
+        { n: "Classic FM",        cat: "News",    g: "Classical",  u: "https://media-ssl.musicradio.com/ClassicFMMP3" },
+        { n: "Ibiza Global Radio",cat: "Electro", g: "House",      u: "https://ibizaglobalradio.streaming-pro.com:8024/;stream.mp3" }
+      ]
+    };
+
+    // Detect user language → pick station set (fallback: en, then int).
+    var userLang = ((navigator.language || navigator.userLanguage || "en").split("-")[0] || "en").toLowerCase();
+    var STATIONS = stationsByLanguage[userLang] || stationsByLanguage["en"] || stationsByLanguage["int"];
+
+    var CATEGORIES = ["All","Pop","Rock","News","Electro"];
+    var activeCat = "All";
+
+    // ── Self-healing storage (prefix rs_lite_ to avoid collision with React app) ─
+    var LIMIT_PER_CATEGORY = 20;
+    var KEY_ERRORS = "rs_lite_errors_";
+    var KEY_BANNED = "rs_lite_banned_stations";
+    var MAX_STRIKES = 3;
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    function getBanned() {
+      try { var raw = lsGet(KEY_BANNED); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; }
+      catch (e) { return []; }
+    }
+    function addBanned(name) {
+      var list = getBanned();
+      if (list.indexOf(name) === -1) { list.push(name); lsSet(KEY_BANNED, JSON.stringify(list)); }
+    }
+    function getStrikes(name) { var v = parseInt(lsGet(KEY_ERRORS + name) || "0", 10); return isNaN(v) ? 0 : v; }
+    function bumpStrikes(name) { var n = getStrikes(name) + 1; lsSet(KEY_ERRORS + name, String(n)); return n; }
+    function resetStrikes(name) { lsDel(KEY_ERRORS + name); }
+    function handleStreamFailure(s) {
+      if (!s || !s.n) return;
+      var n = bumpStrikes(s.n);
+      if (n >= MAX_STRIKES) addBanned(s.n);
+      try { if (window.umami && typeof window.umami.track === "function") window.umami.track("stream-dead-lite", { station: s.n }); } catch (e) {}
+      try { render(search ? search.value : ""); } catch (e) {}
+    }
+
+    var grid = document.getElementById("grid");
+    var emptyEl = document.getElementById("empty");
+    var search = document.getElementById("search");
+    // ── Audio engine ─────────────────────────────────────────────────────
+    // Single in-memory Audio() — lighter than <audio> in DOM for WebViews,
+    // and keeps a stable reference across renders. preload="none" avoids
+    // buffering streams the user never picked.
+    var audioPlayer = new Audio();
+    audioPlayer.preload = "none";
+    // NOTE: pas de crossOrigin — sinon les flux sans en-têtes CORS
+    // (RTBF, nombreuses radios publiques) sont bloqués par le navigateur.
+    // On n'utilise pas Web Audio API ici, donc CORS n'est pas requis.
+    var audio = audioPlayer; // backward-compat alias for existing listeners
+    var pName = document.getElementById("p-name");
+    var pSub = document.getElementById("p-sub");
+    var pBtn = document.getElementById("p-btn");
+    var pIcon = document.getElementById("p-icon");
+    var pVol = document.getElementById("p-vol");
+
+    var ICON_PLAY = '<polygon points="6 4 20 12 6 20 6 4"/>';
+    var ICON_PAUSE = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+
+    var current = null;
+    audioPlayer.volume = 0.8;
+
+    function setIcon(playing) { pIcon.innerHTML = playing ? ICON_PAUSE : ICON_PLAY; }
+
+    function render(filter) {
+      var q = (filter || "").trim().toLowerCase();
+      grid.innerHTML = "";
+      var n = 0;
+      var banned = getBanned();
+      for (var i = 0; i < STATIONS.length; i++) {
+        if (n >= LIMIT_PER_CATEGORY) break;
+        var s = STATIONS[i];
+        if (banned.indexOf(s.n) !== -1) continue;
+        if (activeCat !== "All" && s.cat !== activeCat) continue;
+        if (q && (s.n + " " + s.g + " " + s.cat).toLowerCase().indexOf(q) === -1) continue;
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "card" + (current && current.n === s.n ? " active" : "");
+        card.setAttribute("role", "listitem");
+        card.setAttribute("data-i", String(i));
+        card.setAttribute("data-category", s.cat);
+        card.innerHTML =
+          '<div class="card-name">' + escape(s.n) + '</div>' +
+          '<div class="card-meta"><span class="card-genre">' + escape(s.g) + '</span><span>' + escape(s.cat) + '</span></div>';
+        card.addEventListener("click", onPick);
+        grid.appendChild(card);
+        n++;
+      }
+      emptyEl.hidden = n > 0;
+    }
+
+    function renderPills() {
+      var wrap = document.getElementById("pills");
+      wrap.innerHTML = "";
+      for (var i = 0; i < CATEGORIES.length; i++) {
+        var cat = CATEGORIES[i];
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill" + (cat === activeCat ? " active" : "");
+        b.setAttribute("data-cat", cat);
+        b.setAttribute("role", "tab");
+        b.textContent = cat;
+        b.addEventListener("click", function (ev) {
+          activeCat = ev.currentTarget.getAttribute("data-cat");
+          renderPills();
+          render(search.value);
+          track("lite-filter", { category: activeCat });
+        });
+        wrap.appendChild(b);
+      }
+    }
+
+    function escape(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function safePlay() {
+      try {
+        var p = audioPlayer.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function (err) {
+            // Dead stream, autoplay gesture, or CORS — degrade gracefully.
+            console.error("[lite] play() rejected:", err && err.name, err && err.message);
+            pSub.innerHTML = '<span style="color:#ef4444">Stream unavailable. Try another station.</span>';
+            pBtn.classList.remove("pulse");
+            setIcon(false);
+            // NotAllowedError = autoplay block (user gesture missing), not a dead stream.
+            if (err && err.name !== "NotAllowedError" && current) handleStreamFailure(current);
+          });
+        }
+      } catch (e) {
+        console.error("[lite] play() threw:", e);
+        if (current) handleStreamFailure(current);
+      }
+    }
+
+    function updateMediaSession(s) {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: s.n,
+          artist: "RadioSphere Lite",
+          album: s.cat || "Radio",
+          artwork: [
+            { src: location.origin + "/station-sphere.webp", sizes: "512x512", type: "image/webp" }
+          ]
+        });
+        navigator.mediaSession.playbackState = "playing";
+      } catch (e) { /* old WebViews — ignore */ }
+    }
+
+    function onPick(e) {
+      var idx = Number(e.currentTarget.getAttribute("data-i"));
+      var s = STATIONS[idx];
+      if (!s) return;
+      if (current && current.n === s.n && !audioPlayer.paused) {
+        audioPlayer.pause();
+        return;
+      }
+      current = s;
+      pName.textContent = s.n;
+      pSub.textContent = s.g + " · " + s.cat;
+      pBtn.disabled = false;
+      // Mixed-content guard: HTTPS pages can't load HTTP streams.
+      var url = String(s.u || "");
+      if (url.indexOf("http://") === 0) url = "https://" + url.slice(7);
+      audioPlayer.src = url;
+      safePlay();
+      updateMediaSession(s);
+      // lite-play disabled (redundant with lite-play-btn) — Umami budget cleanup
+      render(search.value);
+    }
+
+    pBtn.addEventListener("click", function () {
+      if (!current) return;
+      if (audioPlayer.paused) {
+        track("lite-play-btn", { station: current.n });
+        safePlay();
+      } else {
+        track("lite-pause-btn", { station: current.n });
+        audioPlayer.pause();
+      }
+    });
+
+    audioPlayer.addEventListener("play", function () {
+      setIcon(true); pBtn.classList.add("pulse");
+      if ("mediaSession" in navigator) try { navigator.mediaSession.playbackState = "playing"; } catch (e) {}
+    });
+    audioPlayer.addEventListener("pause", function () {
+      setIcon(false); pBtn.classList.remove("pulse");
+      if ("mediaSession" in navigator) try { navigator.mediaSession.playbackState = "paused"; } catch (e) {}
+    });
+    audioPlayer.addEventListener("ended", function () { setIcon(false); pBtn.classList.remove("pulse"); });
+    audioPlayer.addEventListener("playing", function () {
+      // Real playback started — clear any prior strikes for this station.
+      if (current && current.n) resetStrikes(current.n);
+    });
+    audioPlayer.addEventListener("error", function () {
+      console.error("[lite] audio element error", audioPlayer.error);
+      setIcon(false);
+      pBtn.classList.remove("pulse");
+      pSub.innerHTML = '<span style="color:#ef4444">Stream unavailable. Try another station.</span>';
+      if (current) handleStreamFailure(current);
+    });
+
+    // MediaSession action handlers — keep playback alive on lock screen,
+    // notification shade, headset buttons, and tab-switches.
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler("play", function () { if (current) safePlay(); });
+        navigator.mediaSession.setActionHandler("pause", function () { audioPlayer.pause(); });
+        navigator.mediaSession.setActionHandler("stop", function () {
+          audioPlayer.pause();
+          try { audioPlayer.currentTime = 0; } catch (e) {}
+        });
+      } catch (e) { /* unsupported actions — ignore */ }
+    }
+
+    pVol.addEventListener("input", function () { audio.volume = Number(pVol.value) / 100; });
+
+    search.addEventListener("input", function () { render(search.value); });
+
+    // Umami event helper. The script.js auto-tracks the pageview, so we
+    // only emit custom events here. Guarded against script load failure.
+    function track(event, data) {
+      try {
+        if (window.umami && typeof window.umami.track === "function") {
+          window.umami.track(event, data || undefined);
+        }
+      } catch (e) { /* never break the page */ }
+    }
+
+    document.getElementById("cta-full").addEventListener("click", function () { track("lite-cta-full"); });
+    document.getElementById("cta-android").addEventListener("click", function () { track("lite-cta-android", { source: "header" }); });
+    var ctaAndroidInline = document.getElementById("cta-android-inline");
+    if (ctaAndroidInline) ctaAndroidInline.addEventListener("click", function () { track("lite-cta-android", { source: "inline" }); });
+
+    // ─── ad-landing (lite variant) ────────────────────────────────────────
+    // Mirror the React app's trackAdLandingOnce so FB/IG/TikTok WebView
+    // arrivals (which now redirect straight to /lite.html) are still
+    // captured in the same Umami event stream.
+    (function trackLiteAdLanding() {
+      try {
+        var FLAG = "radiosphere_ad_landing_tracked";
+        try { if (sessionStorage.getItem(FLAG) === "1") return; } catch (e) {}
+
+        var params = new URLSearchParams(location.search);
+        var ref = document.referrer || "";
+        var fbclid = params.get("fbclid");
+        var utmSource = params.get("utm_source");
+        var utmMedium = params.get("utm_medium");
+        var utmCampaign = params.get("utm_campaign");
+        var ua = navigator.userAgent || "";
+
+        var isInApp = /FBAN|FBAV|FB_IAB|FB4A|FBIOS|Messenger|Instagram|Threads|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|MicroMessenger/i.test(ua);
+        var isFbRef = /facebook\.com|fb\.me|instagram\.com|threads\.net|t\.co|tiktok\.com/i.test(ref);
+        var paid = !!fbclid || !!utmSource || isFbRef;
+
+        if (paid || isInApp) {
+          var app = "other";
+          if (/Instagram/i.test(ua)) app = "instagram";
+          else if (/FBAN|FBAV/i.test(ua)) app = "facebook";
+          else if (/TikTok|Bytedance|musical_ly/i.test(ua)) app = "tiktok";
+          else if (/Snapchat/i.test(ua)) app = "snapchat";
+          else if (/LinkedInApp/i.test(ua)) app = "linkedin";
+
+          // Emit on next tick to give umami script a chance to load
+          setTimeout(function () {
+            track("ad-landing", {
+              variant: "lite",
+              source: utmSource || (isFbRef ? "facebook-organic" : (isInApp ? "webview" : "unknown")),
+              medium: utmMedium || (fbclid ? "paid" : "referral"),
+              campaign: utmCampaign || "none",
+              hasFbclid: !!fbclid,
+              referrer: ref.slice(0, 120),
+              webview: isInApp,
+              app: app,
+              path: location.pathname
+            });
+          }, 200);
+        }
+
+        try { sessionStorage.setItem(FLAG, "1"); } catch (e) {}
+
+        // Strip tracking params from URL (avoids reload-loop double counts
+        // and gives a cleaner address if the user shares the page).
+        try {
+          var KILL = ["fbclid","gclid","msclkid","yclid","ttclid","twclid","utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id","mc_cid","mc_eid","_ga","ref","ref_src"];
+          var u = new URL(location.href);
+          var changed = false;
+          for (var i = 0; i < KILL.length; i++) {
+            if (u.searchParams.has(KILL[i])) { u.searchParams.delete(KILL[i]); changed = true; }
+          }
+          if (changed) {
+            var clean = u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash;
+            history.replaceState(history.state, "", clean);
+          }
+        } catch (e) {}
+      } catch (e) { /* never break the page */ }
+    })();
+
+    renderPills();
+    render("");
+    // Explicit lite pageview marker (in addition to the auto pageview),
+    // so we can filter "lite vs full" in Umami without joining on URL.
+    setTimeout(function () { track("lite-view"); }, 200);
+  })();
+
+  // ─── Banner i18n (independent IIFE so a parse error can't break the player) ─
+  (function () {
+    var translations = {
+      "en": { title: "For a better experience 📻", text: "Tap the three dots <b>[ ⋮ ]</b> and select <b>'Open in browser'</b> for the full experience (TimeBack, 70k+ stations).", btn: "Get the Android App", full: "Open full site" },
+      "fr": { title: "Pour une meilleure expérience 📻", text: "Appuyez sur les trois points <b>[ ⋮ ]</b> et choisissez <b>'Ouvrir dans le navigateur'</b> pour l'expérience complète.", btn: "Installer l'App Android", full: "Ouvrir le site complet" },
+      "es": { title: "Para una mejor experiencia 📻", text: "Toca los tres puntos <b>[ ⋮ ]</b> y selecciona <b>'Abrir en el navegador'</b> para la experiencia completa.", btn: "Obtener la App", full: "Abrir el sitio completo" },
+      "de": { title: "Für ein besseres Erlebnis 📻", text: "Tippen Sie auf die drei Punkte <b>[ ⋮ ]</b> und wählen Sie <b>'Im Browser öffnen'</b> für das volle Erlebnis.", btn: "Android App holen", full: "Vollständige Seite öffnen" },
+      "it": { title: "Per un'esperienza migliore 📻", text: "Tocca i tre puntini <b>[ ⋮ ]</b> e seleziona <b>'Apri nel browser'</b> per l'esperienza completa.", btn: "Scarica l'App", full: "Apri il sito completo" },
+      "pt": { title: "Para uma melhor experiência 📻", text: "Toque nos três pontos <b>[ ⋮ ]</b> e selecione <b>'Abrir no navegador'</b> para a experiência completa.", btn: "Baixar o App", full: "Abrir site completo" },
+      "nl": { title: "Voor een betere ervaring 📻", text: "Tik op de drie puntjes <b>[ ⋮ ]</b> en selecteer <b>'Openen in browser'</b> voor de volledige ervaring.", btn: "Download de App", full: "Volledige site openen" },
+      "pl": { title: "Aby uzyskać lepsze wrażenia 📻", text: "Stuknij trzy kropki <b>[ ⋮ ]</b> i wybierz <b>'Otwórz w przeglądarce'</b>, aby uzyskać pełne wrażenia.", btn: "Pobierz Aplikację", full: "Otwórz pełną wersję" },
+      "ja": { title: "より良い体験のために 📻", text: "完全な機能を利用するには、3つの点 <b>[ ⋮ ]</b> をタップし、<b>「ブラウザで開く」</b>を選択してください。", btn: "アプリを取得", full: "フルサイトを開く" },
+      "zh": { title: "为了获得更好的体验 📻", text: "请点击三个点 <b>[ ⋮ ]</b> 并选择 <b>“在浏览器中打开”</b> 以获得完整体验。", btn: "获取应用", full: "打开完整网站" },
+      "ko": { title: "더 나은 경험을 위해 📻", text: "전체 기능을 보려면 세 개의 점 <b>[ ⋮ ]</b> 을 탭하고 <b>'브라우저에서 열기'</b>를 선택하세요.", btn: "앱 다운로드", full: "전체 사이트 열기" },
+      "ar": { title: "لتجربة أفضل 📻", text: "انقر على النقاط الثلاث <b>[ ⋮ ]</b> وحدد <b>'فتح في المتصفح'</b> للحصول على التجربة الكاملة.", btn: "احصل على التطبيق", full: "فتح الموقع الكامل" },
+      "hi": { title: "बेहतर अनुभव के लिए 📻", text: "पूरे अनुभव के लिए तीन बिंदुओं <b>[ ⋮ ]</b> पर टैप करें और <b>'ब्राउज़र में खोलें'</b> चुनें।", btn: "ऐप डाउनलोड करें", full: "पूरी साइट खोलें" },
+      "ru": { title: "Для лучшего опыта 📻", text: "Нажмите на три точки <b>[ ⋮ ]</b> и выберите <b>«Открыть в браузере»</b> для полного доступа.", btn: "Скачать приложение", full: "Открыть полную версию" },
+      "uk": { title: "Для кращого досвіду 📻", text: "Натисніть на три крапки <b>[ ⋮ ]</b> та виберіть <b>«Відкрити в браузері»</b> для повного досвіду.", btn: "Завантажити застосунок", full: "Відкрити повну версію" },
+      "sv": { title: "För en bättre upplevelse 📻", text: "Tryck på de tre prickarna <b>[ ⋮ ]</b> och välj <b>'Öppna i webbläsare'</b> för hela upplevelsen.", btn: "Hämta Android-appen", full: "Öppna fullständig webbplats" }
+    };
+    try {
+      var userLang = ((navigator.language || navigator.userLanguage || "en").split("-")[0] || "en").toLowerCase();
+      var t = translations[userLang] || translations["en"];
+      var elT = document.getElementById("banner-title");
+      var elX = document.getElementById("banner-text");
+      var elB = document.getElementById("banner-btn");
+      var elF = document.getElementById("banner-full");
+      if (elT) elT.innerHTML = t.title;
+      if (elX) elX.innerHTML = t.text;
+      if (elB) elB.innerText = t.btn;
+      if (elF) elF.innerText = t.full;
+      if (userLang === "ar" || userLang === "he" || userLang === "fa") {
+        document.documentElement.setAttribute("dir", "rtl");
+      }
+    } catch (e) { /* keep default English */ }
+  })();
+  </script>
+</body>
+</html>

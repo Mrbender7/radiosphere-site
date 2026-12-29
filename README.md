@@ -47,7 +47,7 @@ On Android only, after **9 minutes** of real listening, a short audio message (1
 
 ## 📱 Lite page
 
-`public/lite.html` is a standalone, dependency-free player built for in-app browsers (Facebook, Instagram, TikTok). Opened in a real browser it redirects to the full app automatically; `?keeplite=1` forces the lite version.
+`public/lite.html` is a standalone, dependency-free interactive preview of the Android app, built for in-app browsers (Facebook, Instagram, TikTok): a handful of stations really play, and the app-only features open a Google Play prompt. It is translated into the 21 languages of the site. Opened in a real browser it redirects to the full app automatically; `?keeplite=1` forces it to stay. The previous plain player is archived as `public/lite-legacy.html`, and `public/lite2.html` only redirects to `lite.html`.
 
 ---
 
@@ -180,7 +180,7 @@ src/
 public/
 ├── audio/          # 20 message recordings (radiosphere-<lang>.mp3)
 ├── cast-receiver.html / cast-ps-receiver.html   # Custom Chromecast receivers
-├── lite.html       # Standalone player for in-app browsers
+├── lite.html       # Interactive app preview for in-app browsers
 ├── privacy-policy.html / app-privacy.html       # Web and app privacy policies
 └── _headers        # CSP and security headers for GitHub Pages
 

@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /lite.html
+Disallow: /lite2.html
+Disallow: /lite-legacy.html
 
 Sitemap: https://radiosphere.be/sitemap.xml

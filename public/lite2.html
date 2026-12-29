@@ -60,6 +60,16 @@
     .sec-note{margin:-4px 0 10px;font-size:12px;color:var(--muted)}
     .row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 12px 4px}
     .row::-webkit-scrollbar{display:none}
+    .row-wrap{position:relative}
+    .row-go{position:absolute;top:26px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(20,20,26,.9);border:1px solid rgba(140,110,255,.55);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+    .row-go svg{width:18px;height:18px}
+    .row-go.next{right:-8px}
+    .row-go.next svg{animation:nudge-x 1.6s ease-in-out infinite}
+    .row-go.prev{left:-8px}
+    .row-go.prev svg{transform:rotate(180deg)}
+    .row-go[hidden]{display:none}
+    @keyframes nudge-x{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+    @media (prefers-reduced-motion:reduce){.row-go.next svg{animation:none}}
     .tile{flex:0 0 auto;width:104px;padding:6px;text-align:center;cursor:pointer}
     .art{position:relative;width:88px;height:88px;margin:0 auto 6px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px;box-shadow:0 8px 20px rgba(0,0,0,.45);overflow:hidden;text-shadow:0 2px 6px rgba(0,0,0,.35)}
     .art img.logo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#17171c}
@@ -418,7 +428,7 @@
         top: "Top stations", topNote: "Tap a station: it plays right here.",
         favs: "Your favorites", favAdd: "Add", inApp: "Only in the app", genres: "Explore by genre",
         navHome: "Home", navSearch: "Search", navFav: "Favorites", navSet: "Settings",
-        searchPh: "Search a station...", all: "All",
+        searchPh: "Search a station...", all: "All", next: "More stations", prev: "Previous stations",
         appT: "Also in the free app", appNote: "These stations play in the Android app, not in this preview.", inAppTag: "In the app", searching: "Searching 70,000+ stations...",
         stT: "{name} is in the app", stD: "This preview only plays a small selection. Install the free app to listen to this station and 70,000 more, with no sign-up.",
         moreT: "Looking for another station?", moreD: "This preview carries a small selection. The free app has 70,000+ stations from 230+ countries.",
@@ -436,7 +446,7 @@
           stations: ["70,000+ stations", "Every country, every genre", "The whole world of radio", "Search by name, country, genre or language among more than 70,000 stations from 230+ countries."],
           tbm: ["TimeBack Machine", "Rewind live radio", "Missed the start of a song?", "Go back in the live stream and listen again to what you just missed. Like a cassette deck for live radio."],
           favorites: ["Favorites", "Your stations, one tap away", "Keep your favorite stations", "Save as many stations as you like and find them again on every launch."],
-          background: ["Screen off", "Plays when you leave", "Music that does not stop", "Here, the radio stops as soon as you close this page. The app keeps playing with the screen locked, with controls on the lock screen."],
+          tv: ["Android TV / Google TV", "On the big screen", "Your radios on the TV", "The app also installs on Android TV and Google TV: browse your stations with the remote, from the sofa."],
           cast: ["Chromecast", "On your TV and speakers", "Send the radio to your TV", "Play any station on a Chromecast, a connected speaker or your television in one tap."],
           auto: ["Android Auto", "On your car screen", "Your radios in the car", "Browse your favorites and genres safely from your car screen."],
           genres: ["All genres", "", "24 genres to explore", "Jazz, 80s, classical, reggae, hip-hop, world... every genre and thousands of stations for each are in the app."]
@@ -450,7 +460,7 @@
         top: "Stations populaires", topNote: "Touchez une station : elle démarre ici même.",
         favs: "Vos favoris", favAdd: "Ajouter", inApp: "Uniquement dans l'app", genres: "Explorer par genre",
         navHome: "Accueil", navSearch: "Rechercher", navFav: "Favoris", navSet: "Réglages",
-        searchPh: "Rechercher une station...", all: "Tout",
+        searchPh: "Rechercher une station...", all: "Tout", next: "Stations suivantes", prev: "Stations précédentes",
         appT: "Aussi dans l'app gratuite", appNote: "Ces stations s'écoutent dans l'app Android, pas dans cet aperçu.", inAppTag: "Dans l'app", searching: "Recherche parmi 70 000+ stations...",
         stT: "{name} est dans l'app", stD: "Cet aperçu ne joue qu'une petite sélection. Installez l'app gratuite pour écouter cette station et 70 000 autres, sans inscription.",
         moreT: "Vous cherchez une autre station ?", moreD: "Cet aperçu propose une petite sélection. L'app gratuite réunit plus de 70 000 stations de plus de 230 pays.",
@@ -468,7 +478,7 @@
           stations: ["70 000+ stations", "Tous les pays, tous les genres", "Toute la radio du monde", "Cherchez par nom, pays, genre ou langue parmi plus de 70 000 stations de plus de 230 pays."],
           tbm: ["TimeBack Machine", "Revenez en arrière sur le direct", "Raté le début d'un morceau ?", "Remontez le direct et réécoutez ce que vous venez de manquer. Comme un magnétophone pour la radio en direct."],
           favorites: ["Favoris", "Vos stations en un geste", "Gardez vos stations préférées", "Enregistrez autant de stations que vous voulez et retrouvez-les à chaque lancement."],
-          background: ["Écran éteint", "Continue quand vous sortez", "Une musique qui ne s'arrête pas", "Ici, la radio se coupe dès que vous fermez cette page. L'app continue de jouer écran verrouillé, avec les commandes sur l'écran de verrouillage."],
+          tv: ["Android TV / Google TV", "Sur le grand écran", "Vos radios sur la télé", "L'app s'installe aussi sur Android TV et Google TV : parcourez vos stations à la télécommande, depuis le canapé."],
           cast: ["Chromecast", "Sur la télé et les enceintes", "Envoyez la radio sur votre télé", "Diffusez n'importe quelle station sur un Chromecast, une enceinte connectée ou votre téléviseur en un geste."],
           auto: ["Android Auto", "Sur l'écran de la voiture", "Vos radios en voiture", "Parcourez vos favoris et les genres en toute sécurité depuis l'écran de votre voiture."],
           genres: ["Tous les genres", "", "24 genres à explorer", "Jazz, années 80, classique, reggae, hip-hop, musiques du monde... tous les genres et des milliers de stations pour chacun sont dans l'app."]
@@ -484,11 +494,12 @@
       heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
       globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
-      moon: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
       cast: '<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a8 8 0 0 1 8 8M2 16a4 4 0 0 1 4 4M2 20h.01"/>',
       car: '<path d="M19 17h2v-5l-2.5-6h-13L3 12v5h2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M3 12h18"/>',
       lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
       down: '<path d="M6 9l6 6 6-6"/>',
+      chev: '<path d="M9 6l6 6-6 6"/>',
+      tv: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
       x: '<path d="M18 6L6 18M6 6l12 12"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       radio: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.5M7.8 16.2a6 6 0 0 1 0-8.5M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/>',
@@ -503,8 +514,8 @@
     var SPIN = '<svg class="spin" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>';
     var GPLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4L13 12z"/><path fill="#34A853" d="M16.3 15.3L13 12 3.6 21.7c.4.4 1 .4 1.7 0z"/><path fill="#FBBC05" d="M20.2 10.7l-3.9-2.2L13 12l3.3 3.3 3.9-2.2c1-.6 1-1.8 0-2.4z"/><path fill="#EA4335" d="M3.6 2.3L13 12l3.3-3.5L5.3 2.2c-.7-.4-1.3-.3-1.7.1z"/></svg>';
 
-    var FEATS = ["stations", "tbm", "background", "favorites", "cast", "auto"];
-    var FEAT_ICON = { stations: "globe", background: "moon", favorites: "heart", cast: "cast", auto: "car", genres: "radio" };
+    var FEATS = ["stations", "tbm", "tv", "favorites", "cast", "auto"];
+    var FEAT_ICON = { stations: "globe", tv: "tv", favorites: "heart", cast: "cast", auto: "car", genres: "radio" };
     var GENRES = [
       { k: "Pop", c: "#db2777,#fb7185", cat: "Pop" }, { k: "Rock", c: "#b91c1c,#f97316", cat: "Rock" },
       { k: "News", c: "#334155,#9ca3af", cat: "News" }, { k: "Electro", c: "#6d28d9,#c084fc", cat: "Electro" },
@@ -568,19 +579,34 @@
     var nudgeAfter = /[?&]nudge-test=1/.test(location.search) ? 5 : NUDGE_AFTER_S;
 
     // ── Views ──
+    // Arrows of the popular row: show which way more stations are, and move the row for people without a touch screen.
+    function rowArrows() {
+      var r = $("row-top");
+      if (!r) return;
+      $("row-prev").hidden = r.scrollLeft < 8;
+      $("row-next").hidden = r.scrollLeft + r.clientWidth >= r.scrollWidth - 8;
+    }
+    function rowMove(dir) {
+      var r = $("row-top");
+      if (!r) return;
+      var to = r.scrollLeft + dir * Math.max(180, r.clientWidth * 0.8);
+      try { r.scrollTo({ left: to, behavior: "smooth" }); } catch (e) { r.scrollLeft = to; }
+    }
     function renderHome() {
+      var keep = $("row-top") ? $("row-top").scrollLeft : 0;
       var h = '<div class="install"><div class="install-row"><img src="/lite2-hiro.webp" alt="" width="84" height="84" decoding="async" />' +
         "<div><h1>" + esc(T.heroT) + "</h1><p>" + esc(T.heroD) + "</p></div></div>" +
         '<div class="install-cta">' + storeBtn("hero") + '<span class="free">' + esc(T.free) + "</span></div></div>";
 
-      h += '<div class="sec"><h2 class="grad-text">' + esc(T.top) + '</h2><p class="sec-note">' + esc(T.topNote) + '</p><div class="row">';
+      h += '<div class="sec"><h2 class="grad-text">' + esc(T.top) + '</h2><p class="sec-note">' + esc(T.topNote) + '</p><div class="row-wrap"><div class="row" id="row-top">';
       for (var i = 0; i < STATIONS.length && i < 12; i++) {
         var s = STATIONS[i];
         h += '<div class="tile' + (current === s ? " on" : "") + '" data-act="play" data-i="' + i + '" role="button" tabindex="0">' +
           art(s, '<span class="heart" data-act="feat" data-f="favorites">' + ico("heart", "") + "</span>") +
           '<div class="tile-name">' + esc(s.n) + '</div><div class="tile-sub">' + esc(s.g) + "</div></div>";
       }
-      h += "</div></div>";
+      h += '</div><button type="button" class="row-go prev" id="row-prev" data-act="row-prev" aria-label="' + esc(T.prev) + '" hidden>' + ico("chev", "") + "</button>" +
+        '<button type="button" class="row-go next" id="row-next" data-act="row-next" aria-label="' + esc(T.next) + '">' + ico("chev", "") + "</button></div></div>";
 
       h += '<div class="sec"><h2>' + ico("heart", "") + '<span class="grad-text">' + esc(T.favs) + '</span></h2><div class="row">' +
         '<div class="tile tile-add" data-act="feat" data-f="favorites" role="button" tabindex="0"><div class="art">' + ico("plus") + '</div><div class="tile-name">' + esc(T.favAdd) + "</div></div></div></div>";
@@ -605,6 +631,9 @@
       h += '<p class="foot">' + esc(T.footer) + '<br/><button type="button" data-act="fullsite">' + esc(T.fullT) + "</button> · " +
         '<a href="/privacy-policy.html" target="_blank" rel="noopener">' + esc(T.privacy) + "</a></p>";
       $("v-home").innerHTML = h;
+      $("row-top").scrollLeft = keep;
+      $("row-top").addEventListener("scroll", rowArrows);
+      rowArrows();
     }
 
     function renderSearchList() {
@@ -709,7 +738,7 @@
     function renderSettings() {
       var h = '<div class="install" style="margin-top:14px"><div class="install-cta" style="margin-top:0">' + storeBtn("settings") + '<span class="free">' + esc(T.free) + "</span></div></div>";
       h += '<div class="list">';
-      var rows = ["tbm", "background", "cast", "auto"];
+      var rows = ["tbm", "tv", "cast", "auto"];
       for (var i = 0; i < rows.length; i++) {
         var ft = T.f[rows[i]];
         h += '<button type="button" class="set" data-act="feat" data-f="' + rows[i] + '">' + ico(rows[i] === "tbm" ? "radio" : FEAT_ICON[rows[i]]) +
@@ -891,6 +920,8 @@
       if (act === "close-sheet") { if (e.target === el) closeSheet(); return; }
       if (act === "play") pick(Number(el.getAttribute("data-i")));
       else if (act === "toggle") toggle();
+      else if (act === "row-next") rowMove(1);
+      else if (act === "row-prev") rowMove(-1);
       else if (act === "app-station") stationSheet(Number(el.getAttribute("data-j")));
       else if (act === "feat") featSheet(el.getAttribute("data-f"));
       else if (act === "tab") showTab(el.getAttribute("data-tab"));

@@ -5231,4 +5231,33 @@ Object.entries(SPOT_TRANSLATIONS).forEach(([language, strings]) => {
   Object.assign(translations[language as Language], strings);
 });
 
+// A slow startup is not yet a stream failure; reassure listeners in every locale.
+const STARTUP_MESSAGES: Record<Language, [string, string]> = {
+  "fr": ["La radio se prépare…", "Le démarrage prend plus de temps dans votre navigateur. La connexion est toujours en cours : patientez, cela peut prendre jusqu’à 70 secondes."],
+  "en": ["Your radio is getting ready…", "Playback is taking longer to start in your browser. Still connecting: please wait, this can take up to 70 seconds."],
+  "es": ["La radio se está preparando…", "La reproducción tarda más en iniciarse en tu navegador. Seguimos conectando: espera, puede tardar hasta 70 segundos."],
+  "de": ["Dein Radio wird vorbereitet…", "Der Start dauert in deinem Browser länger. Die Verbindung wird noch aufgebaut: Bitte warte, das kann bis zu 70 Sekunden dauern."],
+  "ja": ["ラジオを準備しています…", "お使いのブラウザでは再生開始に時間がかかっています。接続中です。最大70秒かかる場合がありますのでお待ちください。"],
+  "it": ["La radio si sta preparando…", "La riproduzione impiega più tempo ad avviarsi nel tuo browser. La connessione è ancora in corso: attendi, potrebbe richiedere fino a 70 secondi."],
+  "nl": ["Je radio wordt klaargemaakt…", "Het starten duurt langer in je browser. De verbinding wordt nog gemaakt: even geduld, dit kan tot 70 seconden duren."],
+  "pt": ["A rádio está a preparar-se…", "A reprodução demora mais a iniciar no seu navegador. A ligação continua em curso: aguarde, pode demorar até 70 segundos."],
+  "pt-BR": ["A rádio está se preparando…", "A reprodução está demorando mais para iniciar no seu navegador. Ainda estamos conectando: aguarde, isso pode levar até 70 segundos."],
+  "pl": ["Radio się przygotowuje…", "Uruchomienie odtwarzania trwa dłużej w Twojej przeglądarce. Nadal trwa łączenie: poczekaj, może to potrwać do 70 sekund."],
+  "zh": ["正在准备播放电台…", "您的浏览器启动播放需要较长时间。仍在连接中，请耐心等待，最多可能需要70秒。"],
+  "zh-TW": ["正在準備播放電臺…", "您的瀏覽器啟動播放需要較長時間。仍在連線中，請耐心等候，最多可能需要70秒。"],
+  "tr": ["Radyonuz hazırlanıyor…", "Tarayıcınızda oynatmanın başlaması daha uzun sürüyor. Bağlantı hâlâ kuruluyor: lütfen bekleyin, bu işlem 70 saniyeye kadar sürebilir."],
+  "ru": ["Радио готовится к воспроизведению…", "В вашем браузере запуск занимает больше времени. Подключение продолжается: подождите, это может занять до 70 секунд."],
+  "uk": ["Радіо готується до відтворення…", "У вашому браузері запуск триває довше. Підключення ще триває: зачекайте, це може зайняти до 70 секунд."],
+  "sv": ["Din radio förbereds…", "Uppspelningen tar längre tid att starta i din webbläsare. Anslutningen pågår fortfarande: vänta, det kan ta upp till 70 sekunder."],
+  "id": ["Radio sedang disiapkan…", "Pemutaran membutuhkan waktu lebih lama untuk dimulai di browser Anda. Masih menghubungkan: harap tunggu, ini bisa memakan waktu hingga 70 detik."],
+  "ms": ["Radio sedang disediakan…", "Main balik mengambil masa lebih lama untuk bermula dalam pelayar anda. Sambungan masih sedang dibuat: sila tunggu, ini boleh mengambil masa sehingga 70 saat."],
+  "th": ["กำลังเตรียมวิทยุ…", "เบราว์เซอร์ของคุณใช้เวลานานขึ้นในการเริ่มเล่น ยังคงเชื่อมต่ออยู่ โปรดรอ อาจใช้เวลาสูงสุด 70 วินาที"],
+  "ar": ["جارٍ تجهيز الراديو…", "يستغرق بدء التشغيل وقتًا أطول في متصفحك. لا يزال الاتصال جاريًا: يرجى الانتظار، فقد يستغرق الأمر حتى 70 ثانية."],
+  "hi": ["रेडियो तैयार हो रहा है…", "आपके ब्राउज़र में प्लेबैक शुरू होने में अधिक समय लग रहा है। कनेक्शन जारी है: कृपया प्रतीक्षा करें, इसमें 70 सेकंड तक लग सकते हैं।"],
+};
+Object.entries(STARTUP_MESSAGES).forEach(([language, [title, description]]) => {
+  translations[language as Language]["player.slowStartup"] = title;
+  translations[language as Language]["player.slowStartupDesc"] = description;
+});
+
 export default translations as unknown as Record<Language, Record<string, string>>;

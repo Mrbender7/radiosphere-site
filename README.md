@@ -74,7 +74,7 @@ On Android only, after **9 minutes** of real listening, a short audio message (1
 - **SSG** — `/`, `/search`, `/library`, `/settings`, `/about` and `/privacy` are pre-rendered. `ssgOptions.script` must never be `async`: an async module script runs before the pre-rendered markup is parsed and breaks hydration (#418/#423).
 - **PWA** — only hashed code and fonts are precached; navigations use NetworkFirst. HTML is never precached and there is no `navigateFallback`, because each route has its own pre-rendered page.
 - **Audio** — a single global `<audio>` element, synced with the URL state, with a 10 s heartbeat for network recovery.
-- **Stream startup** (`src/utils/streamStartup.ts`) — a stream that is still loading is never torn down: Edge needs 10 s+ of MP3 data before `canplay`, so an early retry restarts buffering forever. Checks at 5 s, retry after 10 s, give up at 45 s with a `N{networkState} R{readyState} E{error.code}` diagnostic.
+- **Stream startup** (`src/utils/streamStartup.ts`) — a stream that is still loading is never torn down: slow Chromium/Edge versions can take over a minute before `canplay`. Checks at 5 s, retry after 10 s only when no longer loading, and give up at 70 s with a `N{networkState} R{readyState} E{error.code}` diagnostic. A localized notice appears after 10 s of buffering and disappears when buffering ends.
 - **No hover prefetch** — live streams are endless, so preloading one per hovered card saturates Chromium's connection pool and stalls real playback.
 - **TimeBack Machine** — the recording connection and the playback connection stay separate; the song title is read over a short third connection opened after playback started.
 

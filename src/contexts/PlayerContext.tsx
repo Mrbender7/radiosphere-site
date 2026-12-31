@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from "react";
 import { RadioStation } from "@/types/radio";
 import { toast } from "@/hooks/use-toast";
+import { toast as statusToast } from "sonner";
 import { reportStationClick } from "@/services/RadioService";
 import { isStationSafe } from "@/services/contentFilter";
 import { sanitizeStationLogo } from "@/utils/stationLogo";
-import { nextStartupAction, STARTUP_CHECK_MS, STARTUP_MAX_MS } from "@/utils/streamStartup";
+import { nextStartupAction, STARTUP_CHECK_MS, STARTUP_MAX_MS, STARTUP_NOTICE_AFTER_MS } from "@/utils/streamStartup";
 
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useCast } from "@/hooks/useCast";
@@ -122,6 +123,24 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
     volume: 0.8,
     isFullScreen: false,
   });
+
+  // Reassure listeners without interrupting a slow browser's media loading.
+  // The same notice covers initial startup and automatic recovery, including
+  // installed PWAs. Cleanup prevents it lingering after playback or a zap.
+  useEffect(() => {
+    if (!state.isBuffering || !state.currentStation || isCasting) return;
+    let notice: ReturnType<typeof statusToast.info> | undefined;
+    const timer = setTimeout(() => {
+      notice = statusToast.info(t("player.slowStartup"), {
+        description: t("player.slowStartupDesc"),
+        duration: Infinity,
+      });
+    }, STARTUP_NOTICE_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      if (notice !== undefined) statusToast.dismiss(notice);
+    };
+  }, [state.isBuffering, state.currentStation?.id, isCasting, t]);
 
   // SSL warning state
   const [sslWarning, setSslWarning] = useState<{ station: RadioStation } | null>(null);
@@ -670,7 +689,7 @@ export function PlayerProvider({ children, onStationPlay }: { children: React.Re
       setState(s => ({ ...s, isPlaying: false, isBuffering: false }));
       toast({ title: t("player.unexpectedError"), description: t("player.unexpectedErrorDesc"), variant: "destructive" });
     }
-  }, [onStationPlay, requestWakeLock, releaseWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, isCasting, castLoadMedia, armPlayTracking, cancelPlayTracking]);
+  }, [onStationPlay, requestWakeLock, releaseWakeLock, updateMediaSession, startHeartbeat, stopHeartbeat, isCasting, castLoadMedia, armPlayTracking, cancelPlayTracking, t]);
 
   const play = useCallback((station: RadioStation) => {
     playInternal(station, false);

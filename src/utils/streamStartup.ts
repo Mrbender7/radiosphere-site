@@ -8,7 +8,8 @@
  */
 export const STARTUP_CHECK_MS = 5_000;
 export const STARTUP_RETRY_AFTER_MS = 10_000;
-export const STARTUP_MAX_MS = 45_000;
+export const STARTUP_MAX_MS = 70_000;
+export const STARTUP_NOTICE_AFTER_MS = 10_000;
 
 /** HTMLMediaElement.NETWORK_LOADING */
 const NETWORK_LOADING = 2;

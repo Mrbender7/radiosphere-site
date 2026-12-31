@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import type { TabId } from "@/components/BottomNav";
 const radioSphereLogo = "/sidebar-radio-sphere.png";
 import tbmLogo from "@/assets/tbm-logo.png";
-import podcastLogoAsset from "@/assets/podcast-sphere-transparent.png.asset.json";
+const podcastSphereLogo = "/sidebar-podcast-sphere.png";
 import googlePlayIcon from "@/assets/google-play-icon.png";
 
 const navItems = [
@@ -198,7 +198,7 @@ export function DesktopSidebar({ activeTab, onTabChange }: DesktopSidebarProps) 
             onClick={() => umamiTrack("podcastsphere-click", { location: "sidebar-expanded" })}
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-accent/60 hover:bg-accent transition-colors group"
           >
-            <img src={podcastLogoAsset.url} alt="PodcastSphere" className="w-9 h-9 object-contain flex-shrink-0" loading="lazy" width={36} height={36} />
+            <img src={podcastSphereLogo} alt="PodcastSphere" className="w-9 h-9 object-contain flex-shrink-0" loading="lazy" width={36} height={36} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1">
                 <span className="text-base font-heading font-bold bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(280,80%,60%)] bg-clip-text text-transparent">Podcast Sphere</span>
@@ -217,7 +217,7 @@ export function DesktopSidebar({ activeTab, onTabChange }: DesktopSidebarProps) 
             className="flex justify-center"
             title="PodcastSphere"
           >
-            <img src={podcastLogoAsset.url} alt="PodcastSphere" className="w-10 h-10 object-contain" loading="lazy" width={40} height={40} />
+            <img src={podcastSphereLogo} alt="PodcastSphere" className="w-10 h-10 object-contain" loading="lazy" width={40} height={40} />
           </a>
         )}
 

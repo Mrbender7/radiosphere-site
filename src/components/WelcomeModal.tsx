@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import radioSphereLogo from "@/assets/new-radio-logo.png";
 import { Globe, Radio, Heart, Search, Music, ChevronRight, ShieldCheck, Moon, Rewind } from "lucide-react";
 import type { Language } from "@/i18n/translations";
-import { detectInitialLanguage } from "@/contexts/LanguageContext";
+import { detectInitialLanguage, useTranslation } from "@/contexts/LanguageContext";
 import { LANGUAGE_OPTIONS } from "@/i18n/translations";
 import translations from "@/i18n/translations";
+import { applyStationCount } from "@/utils/stationCount";
 import { umamiTrack } from "@/utils/umamiTracking";
 import {
   Select,
@@ -31,7 +32,8 @@ const FEATURE_KEYS = ["welcome.stations", "welcome.search", "welcome.favExport",
 
 export function WelcomeModal({ open, onOpenChange, onComplete }: WelcomeModalProps) {
   const [selectedLang, setSelectedLang] = useState<Language>(detectInitialLanguage);
-  const t = (key: string) => translations[selectedLang][key] ?? key;
+  const { stationCount } = useTranslation();
+  const t = (key: string) => applyStationCount(translations[selectedLang][key] ?? key, stationCount, selectedLang);
 
   // Apply RTL direction immediately when Arabic is selected in the modal
   useEffect(() => {

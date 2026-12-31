@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +28,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Refresh working station count from Radio Browser
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          node scripts/update-station-count.mjs
+          if ! git diff --quiet src/data/stationStats.json index.html public/manifest.json public/lite.html; then
+            COUNT=$(node -p "require('./src/data/stationStats.json').workingStations")
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/stationStats.json index.html public/manifest.json public/lite.html
+            git commit -m "chore: update working station count to ${COUNT}"
+            git push origin HEAD:main
+          fi
 
       - run: npm install --legacy-peer-deps
 

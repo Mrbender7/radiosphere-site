@@ -1,10 +1,17 @@
 import { createContext, useContext, useState, useCallback, useEffect, startTransition, type ReactNode } from "react";
 import translations, { type Language } from "@/i18n/translations";
+import {
+  DEFAULT_WORKING_STATIONS,
+  applyStationCount,
+  getLiveWorkingStations,
+  readCachedStationCount,
+} from "@/utils/stationCount";
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  stationCount: number;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -32,6 +39,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // (#418/#423) which freezes the whole app. Real language is applied right
   // after hydration in the effect below.
   const [language, setLanguageState] = useState<Language>("en");
+  const [stationCount, setStationCount] = useState<number>(DEFAULT_WORKING_STATIONS);
 
   useEffect(() => {
     const detected = detectInitialLanguage();
@@ -42,6 +50,23 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       // boundary still hydrating lazy chunks.
       startTransition(() => setLanguageState(detected));
     }
+  }, []);
+
+  useEffect(() => {
+    const cached = readCachedStationCount();
+    if (cached !== null) {
+      if (cached !== DEFAULT_WORKING_STATIONS) {
+        startTransition(() => setStationCount(cached));
+      }
+      return;
+    }
+    const controller = new AbortController();
+    void getLiveWorkingStations(controller.signal).then((live) => {
+      if (!controller.signal.aborted && live !== DEFAULT_WORKING_STATIONS) {
+        startTransition(() => setStationCount(live));
+      }
+    });
+    return () => controller.abort();
   }, []);
 
   const setLanguage = useCallback((lang: Language) => {
@@ -58,11 +83,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const t = useCallback((key: string): string => {
-    return translations[language][key] ?? key;
-  }, [language]);
+    const raw = translations[language][key] ?? key;
+    return applyStationCount(raw, stationCount, language);
+  }, [language, stationCount]);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, stationCount }}>
       {children}
     </LanguageContext.Provider>
   );

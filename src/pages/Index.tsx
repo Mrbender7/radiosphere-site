@@ -33,6 +33,7 @@ import { isInAppBrowser, isLocalStorageWorking } from "@/utils/inAppBrowser";
 import { safeGetItem, safeSetItem, safeClearAll } from "@/utils/safeStorage";
 import { trackAdLandingOnce } from "@/utils/adLandingTracking";
 import type { Language } from "@/i18n/translations";
+import { DEFAULT_WORKING_STATIONS, formatStationCount } from "@/utils/stationCount";
 
 const ONBOARDING_KEY = "radiosphere_onboarded";
 
@@ -81,14 +82,15 @@ const TAB_TO_ROUTE: Record<TabId, string> = {
 };
 
 // SEO metadata per tab
+const INITIAL_FR_STATIONS = formatStationCount(DEFAULT_WORKING_STATIONS, "fr");
 const PAGE_META: Record<string, { title: string; description: string }> = {
   home: {
     title: "RadioSphere.be — Radio gratuite sans pub | TimeBack Machine",
-    description: "Écoutez 70 000+ stations radio gratuites sans publicité. Découvrez la TimeBack Machine pour réécouter le direct. Streaming HD, Chromecast.",
+    description: `Écoutez ${INITIAL_FR_STATIONS} stations radio gratuites sans publicité. Découvrez la TimeBack Machine pour réécouter le direct. Streaming HD, Chromecast.`,
   },
   search: {
     title: "Rechercher des stations — RadioSphere.be",
-    description: "Recherchez parmi 70 000+ stations radio par genre, pays ou langue. Trouvez votre radio préférée sur RadioSphere.be.",
+    description: `Recherchez parmi ${INITIAL_FR_STATIONS} stations radio par genre, pays ou langue. Trouvez votre radio préférée sur RadioSphere.be.`,
   },
   library: {
     title: "Ma bibliothèque — RadioSphere.be",

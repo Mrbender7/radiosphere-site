@@ -4,7 +4,7 @@ import { SongTitleMarquee } from "@/components/SongTitleMarquee";
 import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { Play, Pause, Heart, Loader2, Volume2, VolumeX, Radio, Cast, Maximize2, Music2 } from "lucide-react";
+import { Heart, Loader2, Volume2, VolumeX, Radio, Cast, Maximize2, Music2 } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { Slider } from "@/components/ui/slider";
 import { CastButton } from "@/components/CastButton";
@@ -101,9 +101,11 @@ export function DesktopPlayerBar() {
           <button
             onClick={togglePlay}
             data-umami-event="play-clicked"
-            className={`w-12 h-12 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
+            aria-label={isPlaying ? t("aria.pause") : t("aria.play")}
+        className={`relative w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-95 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isPlaying ? "animate-play-breathe" : ""}`}
           >
-            {isBuffering ? <Loader2 className="w-5 h-5 animate-spin" /> : isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+        <img src={isPlaying ? "/player-pause.png" : "/player-play.webp"} alt="" aria-hidden="true" className="w-full h-full object-contain rounded-full" draggable={false} />
+        {isBuffering && <Loader2 className="absolute w-5 h-5 animate-spin text-white" />}
           </button>
           {isPlaying && <AudioVisualizer size="medium" className="hidden 2xl:flex" />}
         </div>

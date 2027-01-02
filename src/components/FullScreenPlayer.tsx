@@ -8,7 +8,7 @@ import { useTranslation } from "@/contexts/LanguageContext";
 import { umamiTrack } from "@/utils/umamiTracking";
 
 import { useStreamBuffer } from "@/contexts/StreamBufferContext";
-import { Play, Pause, ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, Music2 } from "lucide-react";
+import { ChevronDown, Volume2, Heart, Loader2, Share2, Cast, Radio, Download, Music2 } from "lucide-react";
 import { CastButton } from "@/components/CastButton";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { TimebackMachine } from "@/components/TimebackMachine";
@@ -16,7 +16,6 @@ import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 import { sanitizeStationLogo } from "@/utils/stationLogo";
 const stationPlaceholder = "/station-sphere.webp";
-import tbmLogo from "@/assets/tbm-logo.png";
 
 const MARQUEE_SPEED = 40;
 
@@ -310,33 +309,22 @@ export function FullScreenPlayer({ onTagClick }: { onTagClick?: (tag: string) =>
               </div>
             )}
 
-            {/* Controls: TBM + Play/Pause centered */}
+            {/* Controls: Play/Pause left, Timeback Machine right */}
             <div className="flex items-center justify-center gap-5">
-              {/* TBM Button — w-32 h-32 (doubled from w-16) */}
-              <button
-                onClick={() => setShowTimeback(true)}
-                className={`w-32 h-32 rounded-full flex items-center justify-center transition-all active:scale-95 overflow-hidden ${
-                  bufferAvailable
-                    ? "animate-tbm-glow"
-                    : "animate-tbm-glow-idle"
-                }`}
-                style={{
-                  background: 'hsl(0,0%,2%)',
-                  border: '2px solid hsla(0,0%,10%,0.5)',
-                  boxShadow: bufferAvailable
-                    ? undefined
-                    : '0 0 6px hsla(0,0%,45%,0.1), 0 0 14px hsla(0,0%,40%,0.06), 0 2px 8px rgba(0,0,0,0.5)',
-                }}
-              >
-                <img src={tbmLogo} alt="Timeback Machine" className="w-[92%] h-[92%] object-cover rounded-full" />
-              </button>
-
-              {/* Play/Pause */}
               <button
                 onClick={togglePlay}
-                className={`w-16 h-16 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
+                aria-label={isPlaying ? t("aria.pause") : t("aria.play")}
+                className={`relative w-24 h-24 rounded-full flex-shrink-0 flex items-center justify-center active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isPlaying ? "animate-play-breathe" : ""}`}
               >
-                {isBuffering ? <Loader2 className="w-7 h-7 animate-spin" /> : isPlaying ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
+                <img src={isPlaying ? "/player-pause.png" : "/player-play.webp"} alt="" aria-hidden="true" className="w-full h-full object-contain rounded-full" draggable={false} />
+                {isBuffering && <Loader2 className="absolute w-7 h-7 animate-spin text-white" />}
+              </button>
+              <button
+                onClick={() => setShowTimeback(true)}
+                aria-label="Timeback Machine"
+                className={`w-24 h-24 rounded-full flex-shrink-0 flex items-center justify-center transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${bufferAvailable ? "animate-tbm-glow" : "animate-tbm-glow-idle"}`}
+              >
+                <img src="/player-timeback.png" alt="" aria-hidden="true" className="w-full h-full object-contain rounded-full" draggable={false} />
               </button>
             </div>
           </div>

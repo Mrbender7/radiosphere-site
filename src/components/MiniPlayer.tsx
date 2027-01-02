@@ -5,7 +5,7 @@ import { usePlayer } from "@/contexts/PlayerContext";
 import { useFavoritesContext } from "@/contexts/FavoritesContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useRef, useEffect, useState } from "react";
-import { Play, Pause, Heart, Loader2, Cast, Music2 } from "lucide-react";
+import { Heart, Loader2, Cast, Music2 } from "lucide-react";
 import { AudioVisualizer } from "@/components/AudioVisualizer";
 import { sanitizeStationLogo } from "@/utils/stationLogo";
 const stationPlaceholder = "/station-sphere.webp";
@@ -110,9 +110,10 @@ export function MiniPlayer() {
         onClick={e => { e.stopPropagation(); togglePlay(); }}
         data-umami-event="play-clicked"
         aria-label={isPlaying ? t("aria.pause") : t("aria.play")}
-        className={`w-11 h-11 rounded-full bg-gradient-to-b from-primary to-primary/80 border-t border-white/20 flex items-center justify-center text-primary-foreground active:shadow-sm active:translate-y-0.5 transition-all flex-shrink-0 ${isPlaying ? "animate-play-breathe" : "shadow-lg shadow-primary/50"}`}
+        className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all active:scale-95 flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isPlaying ? "animate-play-breathe" : ""}`}
       >
-        {isBuffering ? <Loader2 className="w-5 h-5 animate-spin" /> : isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+        <img src={isPlaying ? "/player-pause.png" : "/player-play.webp"} alt="" aria-hidden="true" className="w-full h-full object-contain rounded-full" draggable={false} />
+        {isBuffering && <Loader2 className="absolute w-5 h-5 animate-spin text-white" />}
       </button>
     </div>
   );
